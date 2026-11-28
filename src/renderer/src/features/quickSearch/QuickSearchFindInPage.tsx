@@ -1,10 +1,6 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
-import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
-import { ChevronDown, ChevronUp } from 'react-feather';
-import { Inline } from '../../components/Layout';
+import { defineMessages, useIntl } from 'react-intl';
 import { TextInput } from '../../components/TextInput';
-import { Caption } from '../../components/Caption';
-import { IconButton } from '../../components/IconButton';
 import { findDomRanges } from '../../helpers/domFind';
 import { useActionHandler } from '../../keyboard/actionHandlers';
 import { useQuickSearchAutoFocus } from './useQuickSearchAutoFocus';
@@ -13,22 +9,6 @@ const messages = defineMessages({
   placeholder: {
     id: 'quickSearch.findPage.placeholder',
     defaultMessage: 'Find on page…',
-  },
-  position: {
-    id: 'quickSearch.findPage.position',
-    defaultMessage: '{index} of {total}',
-  },
-  previous: {
-    id: 'quickSearch.find.previous',
-    defaultMessage: 'Previous match',
-  },
-  next: {
-    id: 'quickSearch.find.next',
-    defaultMessage: 'Next match',
-  },
-  noMatches: {
-    id: 'quickSearch.find.noMatches',
-    defaultMessage: 'No matches.',
   },
 });
 
@@ -43,15 +23,16 @@ function setHighlights(all: Range[], current: Range | null): void {
   if (current) CSS.highlights.set(CURRENT, new Highlight(current));
 }
 
-function reveal(range: Range): void {
-  const el = range.startContainer.parentElement;
-  el?.scrollIntoView({ block: 'center' });
-  // Focus stays in the input, so the matched comment box is marked instead.
-  const block = el?.closest<HTMLElement>('[data-find-block]') ?? null;
-  for (const old of document.querySelectorAll('[data-find-active]')) {
-    if (old !== block) old.removeAttribute('data-find-active');
-  }
-  block?.setAttribute('data-find-active', '');
+// One stop per comment box (or per hit outside boxes), so stepping jumps between boxes.
+function stops(ranges: Range[]): Range[] {
+  const seen = new Set<Element>();
+  return ranges.filter((range) => {
+    const block = range.startContainer.parentElement?.closest('[data-find-block]');
+    if (!block) return true;
+    if (seen.has(block)) return false;
+    seen.add(block);
+    return true;
+  });
 }
 
 // Find-in-file for viewers that render DOM instead of a code editor.
@@ -67,26 +48,19 @@ export function QuickSearchFindInPage({
   const [text, setText] = useState('');
   const [index, setIndex] = useState(0);
   const ranges = useMemo(() => findDomRanges(scope, text), [scope, text]);
-  const current = ranges.length > 0 ? ranges[Math.min(index, ranges.length - 1)] : null;
+  const steps = useMemo(() => stops(ranges), [ranges]);
+  const current = steps.length > 0 ? steps[Math.min(index, steps.length - 1)] : null;
 
   useEffect(() => {
     setHighlights(ranges, current);
-    if (current) reveal(current);
+    current?.startContainer.parentElement?.scrollIntoView({ block: 'center' });
   }, [ranges, current]);
 
-  useEffect(
-    () => () => {
-      setHighlights([], null);
-      for (const old of document.querySelectorAll('[data-find-active]')) {
-        old.removeAttribute('data-find-active');
-      }
-    },
-    [],
-  );
+  useEffect(() => () => setHighlights([], null), []);
 
   function step(direction: 1 | -1): void {
-    if (ranges.length === 0) return;
-    setIndex((i) => (i + direction + ranges.length) % ranges.length);
+    if (steps.length === 0) return;
+    setIndex((i) => (i + direction + steps.length) % steps.length);
   }
 
   useActionHandler('findNext', () => step(1));
@@ -103,46 +77,16 @@ export function QuickSearchFindInPage({
   }
 
   return (
-    <>
-      <Inline $gap={1}>
-        <TextInput
-          ref={inputRef}
-          type="text"
-          value={text}
-          placeholder={intl.formatMessage(messages.placeholder)}
-          onChange={(e) => {
-            setText(e.target.value);
-            setIndex(0);
-          }}
-          onKeyDown={onKeyDown}
-        />
-        <IconButton
-          icon={ChevronUp}
-          label={intl.formatMessage(messages.previous)}
-          disabled={ranges.length < 2}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => step(-1)}
-        />
-        <IconButton
-          icon={ChevronDown}
-          label={intl.formatMessage(messages.next)}
-          disabled={ranges.length < 2}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => step(1)}
-        />
-      </Inline>
-      {text && (
-        <Caption>
-          {current ? (
-            <FormattedMessage
-              {...messages.position}
-              values={{ index: Math.min(index, ranges.length - 1) + 1, total: ranges.length }}
-            />
-          ) : (
-            <FormattedMessage {...messages.noMatches} />
-          )}
-        </Caption>
-      )}
-    </>
+    <TextInput
+      ref={inputRef}
+      type="text"
+      value={text}
+      placeholder={intl.formatMessage(messages.placeholder)}
+      onChange={(e) => {
+        setText(e.target.value);
+        setIndex(0);
+      }}
+      onKeyDown={onKeyDown}
+    />
   );
 }

@@ -1,6 +1,6 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useRef, useSyncExternalStore } from 'react';
 
-// Non-editor viewers (markdown, comments) register their root so find-in-file can search it.
+// Non-editor viewers register their root so find-in-file can search it.
 let current: HTMLElement | null = null;
 const listeners = new Set<() => void>();
 
@@ -19,9 +19,16 @@ export function useDomFindScope(): HTMLElement | null {
   return useSyncExternalStore(subscribe, () => current);
 }
 
+// Ref callback; unmounting only clears the scope if it is still this element's.
 export function useRegisterDomFindScope(): (el: HTMLElement | null) => void {
+  const mine = useRef<HTMLElement | null>(null);
   return useCallback((el: HTMLElement | null) => {
-    if (el) setScope(el);
-    else setScope(null);
+    if (el) {
+      mine.current = el;
+      setScope(el);
+    } else {
+      if (current === mine.current) setScope(null);
+      mine.current = null;
+    }
   }, []);
 }

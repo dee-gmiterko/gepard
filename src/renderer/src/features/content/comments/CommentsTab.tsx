@@ -45,11 +45,6 @@ const Notice = styled.div`
 const ThreadGroup = styled.div`
   padding: ${({ theme }) => theme.space[2]} ${({ theme }) => theme.space[3]};
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-
-  &[data-find-active] {
-    outline: 2px solid ${({ theme }) => theme.colors.accent};
-    outline-offset: -2px;
-  }
 `;
 
 const messages = defineMessages({

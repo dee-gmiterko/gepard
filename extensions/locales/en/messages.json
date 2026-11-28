@@ -410,7 +410,6 @@
   "quickSearch.find.position": "{index} of {total} · Line {line}",
   "quickSearch.find.previous": "Previous match",
   "quickSearch.findPage.placeholder": "Find on page…",
-  "quickSearch.findPage.position": "{index} of {total}",
   "quickSearch.navigate.hint": "Type to search file paths and type definitions.",
   "quickSearch.navigate.noMatches": "No matches.",
   "quickSearch.navigate.placeholder": "Go to file or symbol…",
