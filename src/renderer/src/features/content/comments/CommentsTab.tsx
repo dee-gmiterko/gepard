@@ -9,6 +9,7 @@ import { Message } from '../../../components/Message';
 import { PrCommentComposer } from '../../commentEditor/PrCommentComposer';
 import { ThreadWidget } from '../../commentEditor/ThreadWidget';
 import { ComposeIssueButton } from '../issue/ComposeIssueButton';
+import { useRegisterDomFindScope } from '../../quickSearch/domFindScope';
 import { sortThreadsChronologically } from '../../../helpers/comment';
 
 const Panel = styled.div`
@@ -44,6 +45,11 @@ const Notice = styled.div`
 const ThreadGroup = styled.div`
   padding: ${({ theme }) => theme.space[2]} ${({ theme }) => theme.space[3]};
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+
+  &[data-find-active] {
+    outline: 2px solid ${({ theme }) => theme.colors.accent};
+    outline-offset: -2px;
+  }
 `;
 
 const messages = defineMessages({
@@ -68,6 +74,7 @@ export function CommentsTab(): React.JSX.Element {
 
   const { data: threads = [], isLoading } = useComments();
 
+  const registerScope = useRegisterDomFindScope();
   const ordered = useMemo(() => sortThreadsChronologically(threads), [threads]);
 
   if (isLoading)
@@ -97,14 +104,14 @@ export function CommentsTab(): React.JSX.Element {
           <ComposeIssueButton />
         </Notice>
       )}
-      <ThreadList>
+      <ThreadList ref={registerScope}>
         {ordered.length === 0 ? (
           <Message>
             <FormattedMessage {...messages.empty} />
           </Message>
         ) : (
           ordered.map((thread) => (
-            <ThreadGroup key={thread.id}>
+            <ThreadGroup key={thread.id} data-find-block>
               <ThreadWidget thread={thread} onOpen={() => openThread(thread)} />
             </ThreadGroup>
           ))

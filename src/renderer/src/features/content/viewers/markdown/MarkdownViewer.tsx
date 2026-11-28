@@ -9,6 +9,7 @@ import {
   type MarkdownSegment,
   type MarkdownViewType,
 } from '../../../../components/markdown';
+import { useRegisterDomFindScope } from '../../../quickSearch/domFindScope';
 import { CodeViewer } from '../code/CodeViewer';
 import { DiffViewer } from '../diff/DiffViewer';
 
@@ -48,10 +49,11 @@ function Loading(): React.JSX.Element {
 function FilePreview({ path }: { path: string }): React.JSX.Element {
   const sha = useCurrentHead() ?? '';
   const { data } = useFileContent(sha, path);
+  const registerScope = useRegisterDomFindScope();
   if (!data) return <Loading />;
   if (data.kind !== 'text') return <CodeViewer path={path} />;
   return (
-    <Page>
+    <Page ref={registerScope}>
       <Markdown>{data.text}</Markdown>
     </Page>
   );
@@ -59,10 +61,11 @@ function FilePreview({ path }: { path: string }): React.JSX.Element {
 
 function DiffPreview({ path }: { path: string }): React.JSX.Element {
   const { data } = useFileDiff(path);
+  const registerScope = useRegisterDomFindScope();
   if (!data) return <Loading />;
   if (data.kind !== 'text' || data.rows.length === 0) return <DiffViewer path={path} />;
   return (
-    <Page>
+    <Page ref={registerScope}>
       {markdownDiffSegments(data.rows).map((segment) => (
         <Block key={segment.key} $kind={segment.kind}>
           <Markdown>{segment.text}</Markdown>
