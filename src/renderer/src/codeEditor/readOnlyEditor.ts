@@ -16,6 +16,8 @@ import { useGrammars } from '../queries/grammars';
 import { useKeybindingOverrides } from '../queries/keybindings';
 import { activeEditor } from './activeEditor';
 import { allLanguageDescriptions } from './grammar';
+import { ColorPortals } from './ColorPortals';
+import { colorSwatches, colorTooltip } from './colorSwatches';
 import { keymapBridge } from './keymapBridge';
 import { urlLinks } from './urlLinks';
 import { editorTheme } from './theme';
@@ -53,6 +55,7 @@ export function readOnlyExtensions(): Extension {
     bracketMatching(),
     userSelectionMatches(),
     urlLinks(),
+    colorSwatches(),
   ];
 }
 
@@ -68,6 +71,7 @@ interface ReadOnlyEditor {
   view: EditorView | null;
   comments: Compartment;
   commentGutter: Compartment;
+  colorPortals: ColorPortals;
 }
 
 export function useReadOnlyEditor(
@@ -96,6 +100,7 @@ export function useReadOnlyEditor(
   const { data: grammars } = useGrammars();
   const languages = useMemo(() => allLanguageDescriptions(grammars ?? []), [grammars]);
 
+  const colorPortals = useMemo(() => new ColorPortals(), []);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [view, setView] = useState<EditorView | null>(null);
   const compartments = useMemo(
@@ -117,6 +122,7 @@ export function useReadOnlyEditor(
       state: EditorState.create({
         extensions: [
           readOnlyExtensions(),
+          colorTooltip(colorPortals),
           compartments.extensions.of([]),
           compartments.theme.of([]),
           compartments.language.of([]),
@@ -137,7 +143,7 @@ export function useReadOnlyEditor(
       newView.destroy();
       setView(null);
     };
-  }, [compartments]);
+  }, [compartments, colorPortals]);
 
   useEffect(() => {
     if (!view) return;
@@ -185,5 +191,6 @@ export function useReadOnlyEditor(
     view,
     comments: compartments.comments,
     commentGutter: compartments.commentGutter,
+    colorPortals,
   };
 }

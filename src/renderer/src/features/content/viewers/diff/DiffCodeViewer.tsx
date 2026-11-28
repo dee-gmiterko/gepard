@@ -28,6 +28,7 @@ import { useMediaQuery } from '../../../../hooks/useMediaQuery';
 import { CommentPortalHost } from '../CommentPortalHost';
 import { useGotoDefinition, useOpenLocation, useSymbolPortals } from '../useSymbolNavigation';
 import { useViewerAnnotations } from '../useViewerAnnotations';
+import { ColorPopupHost } from '../code/ColorPopup';
 import { SymbolPopupHost } from '../code/SymbolPopup';
 
 export function DiffCodeViewer({
@@ -71,7 +72,11 @@ export function DiffCodeViewer({
       wrapLongLines ? EditorView.lineWrapping : [],
     ];
   }, [narrow, doc, infos, symbolPortals, goto, newSideIsHead, path, setLineTarget, wrapLongLines]);
-  const { containerRef, view, comments, commentGutter } = useReadOnlyEditor(path, doc, extensions);
+  const { containerRef, view, comments, commentGutter, colorPortals } = useReadOnlyEditor(
+    path,
+    doc,
+    extensions,
+  );
   const [draft, setDraft] = useState<{ docLine: number; side: DiffSide } | null>(null);
   const portals = useMemo(() => new CommentPortals(), []);
   const openLocation = useOpenLocation(view);
@@ -125,6 +130,7 @@ export function DiffCodeViewer({
     <>
       <EditorHost ref={containerRef} />
       <SymbolPopupHost portals={symbolPortals} sha={head} path={path} onOpen={openLocation} />
+      <ColorPopupHost portals={colorPortals} />
       <CommentPortalHost portals={portals} onCloseDraft={() => setDraft(null)} />
     </>
   );

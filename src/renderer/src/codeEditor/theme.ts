@@ -164,6 +164,21 @@ export function editorTheme(theme: Theme): Extension {
         fontFamily: theme.font.ui,
         fontSize: theme.font.size.sm,
       },
+      '.cm-color-swatch': {
+        display: 'inline-block',
+        boxSizing: 'border-box',
+        width: '0.85em',
+        height: '0.85em',
+        marginRight: '0.3em',
+        verticalAlign: 'baseline',
+        border: `1px solid ${c.borderStrong}`,
+        borderRadius: '2px',
+        backgroundColor: c.bg,
+        backgroundImage:
+          'linear-gradient(var(--cm-swatch), var(--cm-swatch)), ' +
+          `conic-gradient(${c.border} 25%, transparent 0 50%, ${c.border} 0 75%, transparent 0)`,
+        backgroundSize: '100% 100%, 6px 6px',
+      },
       '.cm-comment-widget': {
         backgroundColor: c.commentBg,
         borderTop: `1px solid ${c.border}`,

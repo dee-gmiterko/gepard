@@ -28,6 +28,7 @@ import { useViewerAnnotations } from '../useViewerAnnotations';
 import { BinaryViewer } from '../binary/BinaryViewer';
 import { ImageViewer } from '../image/ImageViewer';
 import { MissingViewer } from '../missing/MissingViewer';
+import { ColorPopupHost } from './ColorPopup';
 import { SymbolPopupHost } from './SymbolPopup';
 
 const messages = defineMessages({
@@ -100,7 +101,11 @@ function CodeText({
     ],
     [narrow, symbolPortals, goto, path, setLineTarget, wrapLongLines, diffCompartment],
   );
-  const { containerRef, view, comments, commentGutter } = useReadOnlyEditor(path, text, extensions);
+  const { containerRef, view, comments, commentGutter, colorPortals } = useReadOnlyEditor(
+    path,
+    text,
+    extensions,
+  );
   const [draft, setDraft] = useState<number | null>(null);
   const portals = useMemo(() => new CommentPortals(), []);
   const openLocation = useOpenLocation(view);
@@ -150,6 +155,7 @@ function CodeText({
     <>
       <EditorHost ref={containerRef} />
       <SymbolPopupHost portals={symbolPortals} sha={head} path={path} onOpen={openLocation} />
+      <ColorPopupHost portals={colorPortals} />
       <CommentPortalHost portals={portals} onCloseDraft={() => setDraft(null)} />
     </>
   );
