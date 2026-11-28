@@ -20,6 +20,7 @@ export interface MassActions {
   similarSet?: string[];
   deletedSet?: string[];
   removedSet?: string[];
+  movedSet?: string[];
 }
 
 export function useMassActions(path: string | null): MassActions {
@@ -78,6 +79,7 @@ export function useMassActions(path: string | null): MassActions {
         similarSet: undefined,
         deletedSet: undefined,
         removedSet: undefined,
+        movedSet: undefined,
       };
     const signature = changeSignature(lines);
     const same: string[] = [];
@@ -107,7 +109,12 @@ export function useMassActions(path: string | null): MassActions {
       selfFile && isRemoval(selfFile)
         ? files.filter((f) => f.path !== path && isRemoval(f)).map((f) => f.path)
         : [];
+    const otherMoved =
+      selfFile?.changeType === 'RENAMED'
+        ? files.filter((f) => f.path !== path && f.changeType === 'RENAMED').map((f) => f.path)
+        : [];
     return {
+      movedSet: otherMoved.length > 0 ? [path, ...otherMoved] : undefined,
       removedSet: otherRemoved.length > 0 ? [path, ...otherRemoved] : undefined,
       deletedSet: otherDeleted.length > 0 ? [path, ...otherDeleted] : undefined,
       sameSet: same.length > 0 ? [path, ...same] : undefined,

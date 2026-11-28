@@ -21,6 +21,10 @@ const messages = defineMessages({
     id: 'content.massActions.removed',
     defaultMessage: 'Removals only: {count, plural, one {# other file} other {# other files}}',
   },
+  moved: {
+    id: 'content.massActions.moved',
+    defaultMessage: 'Moved files: {count, plural, one {# other file} other {# other files}}',
+  },
 });
 
 export function MassActions({
@@ -28,19 +32,22 @@ export function MassActions({
   similarSet,
   deletedSet,
   removedSet,
+  movedSet,
 }: {
   sameSet?: string[];
   similarSet?: string[];
   deletedSet?: string[];
   removedSet?: string[];
+  movedSet?: string[];
 }): React.JSX.Element | null {
-  if (!sameSet && !similarSet && !deletedSet && !removedSet) return null;
+  if (!sameSet && !similarSet && !deletedSet && !removedSet && !movedSet) return null;
   return (
     <Stack>
       {sameSet && <MassActionRow message={messages.same} paths={sameSet} />}
       {similarSet && <MassActionRow message={messages.similar} paths={similarSet} />}
       {deletedSet && <MassActionRow message={messages.deleted} paths={deletedSet} />}
       {removedSet && <MassActionRow message={messages.removed} paths={removedSet} />}
+      {movedSet && <MassActionRow message={messages.moved} paths={movedSet} />}
     </Stack>
   );
 }
