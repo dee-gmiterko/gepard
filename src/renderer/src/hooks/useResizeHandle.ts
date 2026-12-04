@@ -5,6 +5,7 @@ interface UseResizeHandleOptions {
   max: number;
   getMax?: () => number;
   sign: 1 | -1;
+  axis?: 'x' | 'y';
   getValue: () => number;
   onChange: (value: number) => void;
   onCommit: (value: number) => void;
@@ -15,6 +16,7 @@ export function useResizeHandle({
   max,
   getMax,
   sign,
+  axis = 'x',
   getValue,
   onChange,
   onCommit,
@@ -26,14 +28,14 @@ export function useResizeHandle({
       e.preventDefault();
       const el = e.currentTarget;
       el.setPointerCapture(e.pointerId);
-      const startX = e.clientX;
+      const start = axis === 'x' ? e.clientX : e.clientY;
       const limit = Math.min(max, getMax?.() ?? max);
       const lower = Math.min(min, limit);
       const startValue = Math.min(getValue(), limit);
       let latest = startValue;
 
       const move = (ev: globalThis.PointerEvent): void => {
-        const delta = (ev.clientX - startX) * sign;
+        const delta = ((axis === 'x' ? ev.clientX : ev.clientY) - start) * sign;
         latest = Math.min(limit, Math.max(lower, startValue + delta));
         onChange(latest);
       };
@@ -52,7 +54,7 @@ export function useResizeHandle({
         cleanupRef.current = null;
       };
     },
-    [min, max, getMax, sign, getValue, onChange, onCommit],
+    [min, max, getMax, sign, axis, getValue, onChange, onCommit],
   );
 
   return { onPointerDown };

@@ -2,9 +2,12 @@ import { useState } from 'react';
 import styled from 'styled-components';
 import { ChevronDown, ChevronRight } from 'react-feather';
 import { defineMessages, FormattedMessage } from 'react-intl';
-import { useTargeting } from '../../../state/hooks';
+import { useLayout, useTargeting } from '../../../state/hooks';
+import { useUiDispatch } from '../../../state/UiContext';
+import { useSetLayout } from '../../../queries/projects';
 import { useFileCommits } from '../../../queries/prs';
-import { Caption } from '../../../components/Caption';
+import { Sha } from '../../../components/Sha';
+import { ResizableSection } from '../../../components/ResizableSection';
 import { Message } from '../../../components/Message';
 import { focusVisible } from '../../../components/controlStyles';
 import { useTargetActions } from '../../header/useTargetActions';
@@ -24,8 +27,8 @@ const messages = defineMessages({
   },
 });
 
-const SHORT_SHA_LENGTH = 7;
-const LIST_MAX_HEIGHT = '160px';
+const MIN_LIST_HEIGHT = 60;
+const MAX_LIST_HEIGHT = 480;
 
 const Section = styled.div`
   display: flex;
@@ -55,10 +58,14 @@ const Toggle = styled.button`
   }
 `;
 
+const Title = styled.span`
+  flex: 1;
+`;
+
 const List = styled.div`
   display: flex;
   flex-direction: column;
-  max-height: ${LIST_MAX_HEIGHT};
+  height: 100%;
   overflow: auto;
 `;
 
@@ -81,10 +88,6 @@ const Row = styled.button<{ $active: boolean }>`
   }
 `;
 
-const Sha = styled(Caption)`
-  font-family: ${({ theme }) => theme.font.mono};
-`;
-
 const Headline = styled.span`
   flex: 1;
   min-width: 0;
@@ -99,12 +102,22 @@ export function FileCommits({ path }: { path: string }): React.JSX.Element {
   const { setCommit } = useTargetActions();
   const { data, isLoading } = useFileCommits(path, open);
   const commits = data ?? [];
+  const layout = useLayout();
+  const dispatch = useUiDispatch();
+  const setLayout = useSetLayout();
+
+  function commitListHeight(value: number): void {
+    dispatch({ type: 'layout/setFileCommitsListHeight', height: value });
+    setLayout.mutate({ ...layout, fileCommitsListHeight: value });
+  }
 
   return (
     <Section>
       <Toggle type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+        <Title>
+          <FormattedMessage {...messages.title} />
+        </Title>
         {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-        <FormattedMessage {...messages.title} />
       </Toggle>
       {open &&
         (isLoading ? (
@@ -116,20 +129,29 @@ export function FileCommits({ path }: { path: string }): React.JSX.Element {
             <FormattedMessage {...messages.empty} />
           </Message>
         ) : (
-          <List>
-            {commits.map((commit) => (
-              <Row
-                key={commit.oid}
-                type="button"
-                $active={targeting.commit === commit.oid}
-                title={commit.messageHeadline}
-                onClick={() => setCommit(commit.oid)}
-              >
-                <Sha>{commit.oid.slice(0, SHORT_SHA_LENGTH)}</Sha>
-                <Headline>{commit.messageHeadline}</Headline>
-              </Row>
-            ))}
-          </List>
+          <ResizableSection
+            height={layout.fileCommitsListHeight}
+            min={MIN_LIST_HEIGHT}
+            max={MAX_LIST_HEIGHT}
+            edge="bottom"
+            mode="maxHeight"
+            onCommit={commitListHeight}
+          >
+            <List>
+              {commits.map((commit) => (
+                <Row
+                  key={commit.oid}
+                  type="button"
+                  $active={targeting.commit === commit.oid}
+                  title={commit.messageHeadline}
+                  onClick={() => setCommit(commit.oid)}
+                >
+                  <Sha sha={commit.oid} />
+                  <Headline>{commit.messageHeadline}</Headline>
+                </Row>
+              ))}
+            </List>
+          </ResizableSection>
         ))}
     </Section>
   );

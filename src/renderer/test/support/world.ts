@@ -175,6 +175,8 @@ const defaultLayout: PersistedLayout = {
   incrementalDiff: false,
   showCurrent: false,
   markdownPreview: false,
+  fileDetailBottomHeight: 240,
+  fileCommitsListHeight: 160,
 };
 
 function matches(text: string, search: string | undefined): boolean {

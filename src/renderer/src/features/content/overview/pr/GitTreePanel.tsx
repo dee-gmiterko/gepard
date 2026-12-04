@@ -4,6 +4,7 @@ import styled, { useTheme } from 'styled-components';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { prHeadLabel, type PrSummary } from '@gepard/common';
 import { Caption } from '../../../../components/Caption';
+import { Sha } from '../../../../components/Sha';
 import { Surface } from '../../../../components/Surface';
 import { useCommitGraph, usePrCommitList } from '../../../../queries/prs';
 import { useOverviewPr } from '../../../../state/hooks';
@@ -25,7 +26,6 @@ const DOT_RADIUS = 4;
 const LANE_WIDTH = 16;
 const ROW_HEIGHT = 28;
 const LABEL_WIDTH = 140;
-const SHORT_SHA_LENGTH = 7;
 const LOAD_MORE_THRESHOLD_PX = 120;
 
 const Scroll = styled(Surface).attrs({ $elevation: 'flat' })`
@@ -88,10 +88,6 @@ const Headline = styled.span`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const Sha = styled(Caption)`
-  font-family: ${({ theme }) => theme.font.mono};
 `;
 
 const laneX = (lane: number): number => lane * LANE_WIDTH + LANE_WIDTH / 2;
@@ -163,7 +159,7 @@ function TreeRow({
           </LinkButton>
         </Headline>
         <Caption>{commit.authorName}</Caption>
-        <Sha>{commit.oid.slice(0, SHORT_SHA_LENGTH)}</Sha>
+        <Sha sha={commit.oid} />
         <Caption>
           <FormattedDate value={commit.committedDate} dateStyle="medium" />
         </Caption>

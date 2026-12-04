@@ -50,6 +50,8 @@ export type ViewerRepo = z.infer<typeof ViewerRepo>;
 export const PersistedLayout = z.object({
   sidePanelWidth: z.number().min(220).max(640).default(300),
   fileCommentsPanelWidth: z.number().min(220).max(640).default(300),
+  fileDetailBottomHeight: z.number().min(120).max(1200).default(240),
+  fileCommitsListHeight: z.number().min(60).max(480).default(160),
   fileCommentsPanelOpen: z.boolean().default(false),
   hideViewedFiles: z.boolean().default(false),
   fileControlsDocked: z.boolean().default(false),
