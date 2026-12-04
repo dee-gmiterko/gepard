@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import styled from 'styled-components';
 import { defineMessages, FormattedMessage } from 'react-intl';
 import type { ReviewThread } from '@gepard/common';
@@ -9,7 +9,7 @@ import { Message } from '../../../components/Message';
 import { PrCommentComposer } from '../../commentEditor/PrCommentComposer';
 import { ThreadWidget } from '../../commentEditor/ThreadWidget';
 import { ComposeIssueButton } from '../issue/ComposeIssueButton';
-import { useRegisterDomFindScope } from '../../quickSearch/domFindScope';
+import { useRegisterFindSource, type FindSource } from '../../quickSearch/findSource';
 import { sortThreadsChronologically } from '../../../helpers/comment';
 
 const Panel = styled.div`
@@ -69,8 +69,24 @@ export function CommentsTab(): React.JSX.Element {
 
   const { data: threads = [], isLoading } = useComments();
 
-  const registerScope = useRegisterDomFindScope();
+  const listRef = useRef<HTMLDivElement>(null);
   const ordered = useMemo(() => sortThreadsChronologically(threads), [threads]);
+  const findSource = useMemo<FindSource>(
+    () => ({
+      items: ordered.map((thread) => ({
+        id: thread.id,
+        text: thread.comments.map((c) => c.body).join('\n'),
+      })),
+      reveal: (hit) => {
+        const box = [...(listRef.current?.querySelectorAll('[data-find-id]') ?? [])].find(
+          (el) => el.getAttribute('data-find-id') === hit.id,
+        );
+        box?.scrollIntoView({ block: 'center' });
+      },
+    }),
+    [ordered],
+  );
+  useRegisterFindSource(findSource);
 
   if (isLoading)
     return (
@@ -99,14 +115,14 @@ export function CommentsTab(): React.JSX.Element {
           <ComposeIssueButton />
         </Notice>
       )}
-      <ThreadList ref={registerScope}>
+      <ThreadList ref={listRef}>
         {ordered.length === 0 ? (
           <Message>
             <FormattedMessage {...messages.empty} />
           </Message>
         ) : (
           ordered.map((thread) => (
-            <ThreadGroup key={thread.id} data-find-block>
+            <ThreadGroup key={thread.id} data-find-id={thread.id}>
               <ThreadWidget thread={thread} onOpen={() => openThread(thread)} />
             </ThreadGroup>
           ))

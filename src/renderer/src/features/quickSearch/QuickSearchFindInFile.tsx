@@ -20,8 +20,8 @@ import { useActionHandler } from '../../keyboard/actionHandlers';
 import { useKeybindingOverrides } from '../../queries/keybindings';
 import { bindingKeyLabel } from '../../helpers/key';
 import { useQuickSearchAutoFocus } from './useQuickSearchAutoFocus';
-import { useDomFindScope } from './domFindScope';
-import { QuickSearchFindInPage } from './QuickSearchFindInPage';
+import { useFindSource } from './findSource';
+import { QuickSearchFindInSource } from './QuickSearchFindInSource';
 
 const messages = defineMessages({
   findPlaceholder: {
@@ -68,8 +68,8 @@ const StepButton = styled(IconButton)`
 
 export function QuickSearchFindInFile({ onClose }: { onClose: () => void }): React.JSX.Element {
   const editor = useActiveEditor();
-  const scope = useDomFindScope();
-  if (!editor && scope) return <QuickSearchFindInPage scope={scope} onClose={onClose} />;
+  const source = useFindSource();
+  if (!editor && source) return <QuickSearchFindInSource source={source} onClose={onClose} />;
   return <QuickSearchFindInEditor onClose={onClose} />;
 }
 

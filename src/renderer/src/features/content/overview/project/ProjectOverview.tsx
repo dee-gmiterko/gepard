@@ -8,7 +8,6 @@ import { useProjectOverview } from '../../../../queries/overview';
 import { Panel } from '../shared/Panel';
 import { QueryState } from '../shared/QueryState';
 import { Page, PageBody } from '../shared/overviewStyles';
-import { useRegisterDomFindScope } from '../../../quickSearch/domFindScope';
 import { ActivityLine } from './ActivityLine';
 import { PrTable } from './PrTable';
 import { ProjectSummary } from './ProjectSummary';
@@ -72,13 +71,12 @@ const TAB_ORDER: readonly PrTab[] = ['awaiting', 'reviewed', 'closed'];
 
 export function ProjectOverview(): React.JSX.Element {
   const intl = useIntl();
-  const registerScope = useRegisterDomFindScope();
   const { data, isLoading, error } = useProjectOverview();
   const [tab, setTab] = useState<PrTab>('awaiting');
   const prs = data ? TABS[tab].select(data) : [];
 
   return (
-    <Page ref={registerScope}>
+    <Page>
       <PageBody>
         <Panel
           title={<FormattedMessage {...messages.title} />}

@@ -4,7 +4,6 @@ import { usePrOverviewDetails } from '../../../../queries/overview';
 import styled from 'styled-components';
 import { Stack } from '../../../../components/Layout';
 import { Page, PageBody } from '../shared/overviewStyles';
-import { useRegisterDomFindScope } from '../../../quickSearch/domFindScope';
 import { DescriptionPanel } from './DescriptionPanel';
 import { FileBreakdown } from './FileBreakdown';
 import { GitTreePanel } from './GitTreePanel';
@@ -27,10 +26,9 @@ const Columns = styled.div`
 export function PrOverview(): React.JSX.Element {
   const prQuery = usePrSummary(useOverviewPr());
   const detailsQuery = usePrOverviewDetails();
-  const registerScope = useRegisterDomFindScope();
 
   return (
-    <Page ref={registerScope}>
+    <Page>
       <PageBody>
         <PrHeader prQuery={prQuery} detailsQuery={detailsQuery} />
         <PrFacts prQuery={prQuery} />
