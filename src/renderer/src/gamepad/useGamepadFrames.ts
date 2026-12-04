@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { useWindowActive } from './useWindowActive';
 
 export function connectedGamepads(): Gamepad[] {
   if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return [];
@@ -29,13 +30,14 @@ export function useGamepadFrames(
   enabled = true,
 ): void {
   const connected = useGamepadConnected();
+  const active = useWindowActive();
   const onFrameRef = useRef(onFrame);
   useLayoutEffect(() => {
     onFrameRef.current = onFrame;
   });
 
   useEffect(() => {
-    if (!enabled || !connected) return;
+    if (!enabled || !connected || !active) return;
     let handle = 0;
     let last = performance.now();
     const tick = (now: number): void => {
@@ -45,5 +47,5 @@ export function useGamepadFrames(
     };
     handle = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(handle);
-  }, [enabled, connected]);
+  }, [enabled, connected, active]);
 }
