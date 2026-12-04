@@ -1,15 +1,17 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import styled from 'styled-components';
 import { defineMessages, FormattedMessage } from 'react-intl';
 import { useCurrentHead } from '../../../../queries/projects';
 import { useFileContent, useFileDiff } from '../../../../queries/files';
 import { Message } from '../../../../components/Message';
 import {
-  Markdown,
   markdownDiffSegments,
+  markdownText,
   type MarkdownSegment,
   type MarkdownViewType,
 } from '../../../../components/markdown';
+import type { FindItem } from '../../../../helpers/findHits';
+import { FindMarkdown } from '../../../quickSearch/FindMarkdown';
 import { useRegisterFindSource, type FindSource } from '../../../quickSearch/findSource';
 import { CodeViewer } from '../code/CodeViewer';
 import { DiffViewer } from '../diff/DiffViewer';
@@ -47,38 +49,26 @@ function Loading(): React.JSX.Element {
   );
 }
 
-// Scrolls the page to where the match sits in the source text, proportionally.
-function useMarkdownFindSource(text: string | null): React.RefObject<HTMLDivElement | null> {
-  const pageRef = useRef<HTMLDivElement>(null);
-  const source = useMemo<FindSource | null>(
-    () =>
-      text === null
-        ? null
-        : {
-            items: [{ id: 'markdown', text }],
-            reveal: (hit) => {
-              const page = pageRef.current;
-              if (page && text.length > 0) {
-                page.scrollTop =
-                  (hit.from / text.length) * page.scrollHeight - page.clientHeight / 2;
-              }
-            },
-          },
-    [text],
-  );
+const FILE_FIND_ID = 'markdown-file';
+
+function useMarkdownFindSource(items: FindItem[] | null): void {
+  const source = useMemo<FindSource | null>(() => (items ? { items } : null), [items]);
   useRegisterFindSource(source);
-  return pageRef;
 }
 
 function FilePreview({ path }: { path: string }): React.JSX.Element {
   const sha = useCurrentHead() ?? '';
   const { data } = useFileContent(sha, path);
-  const pageRef = useMarkdownFindSource(data?.kind === 'text' ? data.text : null);
+  const items = useMemo(
+    () => (data?.kind === 'text' ? [{ id: FILE_FIND_ID, text: markdownText(data.text) }] : null),
+    [data],
+  );
+  useMarkdownFindSource(items);
   if (!data) return <Loading />;
   if (data.kind !== 'text') return <CodeViewer path={path} />;
   return (
-    <Page ref={pageRef}>
-      <Markdown>{data.text}</Markdown>
+    <Page>
+      <FindMarkdown findId={FILE_FIND_ID}>{data.text}</FindMarkdown>
     </Page>
   );
 }
@@ -89,16 +79,21 @@ function DiffPreview({ path }: { path: string }): React.JSX.Element {
     () => (data?.kind === 'text' ? markdownDiffSegments(data.rows) : []),
     [data],
   );
-  const pageRef = useMarkdownFindSource(
-    data?.kind === 'text' && data.rows.length > 0 ? segments.map((s) => s.text).join('\n') : null,
+  const items = useMemo(
+    () =>
+      data?.kind === 'text' && data.rows.length > 0
+        ? segments.map((s) => ({ id: s.key, text: markdownText(s.text) }))
+        : null,
+    [data, segments],
   );
+  useMarkdownFindSource(items);
   if (!data) return <Loading />;
   if (data.kind !== 'text' || data.rows.length === 0) return <DiffViewer path={path} />;
   return (
-    <Page ref={pageRef}>
+    <Page>
       {segments.map((segment) => (
         <Block key={segment.key} $kind={segment.kind}>
-          <Markdown>{segment.text}</Markdown>
+          <FindMarkdown findId={segment.key}>{segment.text}</FindMarkdown>
         </Block>
       ))}
     </Page>

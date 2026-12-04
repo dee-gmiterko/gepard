@@ -13,7 +13,7 @@ import { OutdatedBadge, ResolvedBadge } from '../../components/StatusBadge';
 import { Byline } from '../../components/Byline';
 import { Surface } from '../../components/Surface';
 import { fieldChrome, textFieldBase } from '../../components/TextInput';
-import { Markdown } from '../../components/markdown';
+import { FindMarkdown } from '../quickSearch/FindMarkdown';
 import { useDeleteComment } from '../../queries/comments';
 import { useViewer } from '../../queries/projects';
 import { authorDisplayName } from '../../helpers/actor';
@@ -199,7 +199,7 @@ export function ThreadWidget({
             )}
           </RowActions>
         </Inline>
-        <Markdown>{comment.body}</Markdown>
+        <FindMarkdown findId={comment.id}>{comment.body}</FindMarkdown>
       </CommentRow>
     );
   }

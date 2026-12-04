@@ -1,11 +1,21 @@
 import MarkdownToJsx from 'markdown-to-jsx/react';
 import styled, { css } from 'styled-components';
+import { useEffect, useRef } from 'react';
 import { ZoomableImage } from '../ZoomableImage';
-import { renderRule } from './renderRules';
+import { highlightRule, renderRule } from './renderRules';
 
 const linkAndCode = css`
   a {
     color: ${({ theme }) => theme.colors.accent};
+  }
+
+  mark {
+    background: ${({ theme }) => theme.colors.warning};
+    color: ${({ theme }) => theme.colors.bg};
+  }
+
+  mark[data-find-current] {
+    background: ${({ theme }) => theme.colors.accent};
   }
 
   code {
@@ -90,16 +100,44 @@ const InlineProse = styled.span`
   ${linkAndCode}
 `;
 
+export interface MarkdownHighlight {
+  query: string;
+  // Which occurrence of the query is the current match, if it is in this text.
+  current: number | null;
+}
+
 export interface MarkdownProps {
   children: string;
   inline?: boolean;
+  highlight?: MarkdownHighlight | null;
 }
 
-export function Markdown({ children, inline = false }: MarkdownProps): React.JSX.Element {
+export function Markdown({
+  children,
+  inline = false,
+  highlight = null,
+}: MarkdownProps): React.JSX.Element {
   const Wrapper = inline ? InlineProse : Prose;
+  const ref = useRef<HTMLElement | null>(null);
+  const current = highlight?.current ?? null;
+
+  useEffect(() => {
+    if (current === null) return;
+    ref.current?.querySelector('mark[data-find-current]')?.scrollIntoView({ block: 'center' });
+  }, [current, highlight?.query]);
+
+  const options = highlight
+    ? { ...(inline ? INLINE_OPTIONS : BLOCK_OPTIONS), renderRule: highlightRule(highlight) }
+    : inline
+      ? INLINE_OPTIONS
+      : BLOCK_OPTIONS;
   return (
-    <Wrapper>
-      <MarkdownToJsx options={inline ? INLINE_OPTIONS : BLOCK_OPTIONS}>{children}</MarkdownToJsx>
+    <Wrapper
+      ref={(el: HTMLElement | null) => {
+        ref.current = el;
+      }}
+    >
+      <MarkdownToJsx options={options}>{children}</MarkdownToJsx>
     </Wrapper>
   );
 }

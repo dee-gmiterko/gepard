@@ -1,18 +1,28 @@
-import { useEffect, useSyncExternalStore } from 'react';
-import type { FindHit, FindItem } from '../../helpers/findHits';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import type { FindItem } from '../../helpers/findHits';
 
 // Views without a code editor publish their message text here so find-in-file can search the data.
 export interface FindSource {
   items: readonly FindItem[];
-  reveal: (hit: FindHit) => void;
 }
 
-let current: FindSource | null = null;
+// The query and the current match, as the nth occurrence within the item that holds it.
+export interface FindHighlight {
+  query: string;
+  currentId: string | null;
+  currentOrdinal: number;
+}
+
+export interface ItemHighlight {
+  query: string;
+  current: number | null;
+}
+
+let source: FindSource | null = null;
+let highlight: FindHighlight | null = null;
 const listeners = new Set<() => void>();
 
-function setSource(source: FindSource | null): void {
-  if (current === source) return;
-  current = source;
+function notify(): void {
   for (const listener of listeners) listener();
 }
 
@@ -22,15 +32,36 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function useFindSource(): FindSource | null {
-  return useSyncExternalStore(subscribe, () => current);
+  return useSyncExternalStore(subscribe, () => source);
 }
 
 // Unmounting only clears the source if it is still this one.
-export function useRegisterFindSource(source: FindSource | null): void {
+export function useRegisterFindSource(next: FindSource | null): void {
   useEffect(() => {
-    setSource(source);
+    source = next;
+    notify();
     return () => {
-      if (current === source) setSource(null);
+      if (source === next) {
+        source = null;
+        notify();
+      }
     };
-  }, [source]);
+  }, [next]);
+}
+
+export function setFindHighlight(next: FindHighlight | null): void {
+  highlight = next;
+  notify();
+}
+
+// Highlight for one searchable item; null when the search does not concern it.
+export function useItemHighlight(id: string): ItemHighlight | null {
+  const state = useSyncExternalStore(subscribe, () => highlight);
+  return useMemo(
+    () =>
+      state && state.query
+        ? { query: state.query, current: state.currentId === id ? state.currentOrdinal : null }
+        : null,
+    [state, id],
+  );
 }

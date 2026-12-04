@@ -1,8 +1,20 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { screen, within, type BoundFunctions, type queries } from '@testing-library/react';
 import App from '../../../src/App';
 import { renderWithProviders } from '../../support/render';
 import { createWorld, fileThread } from '../../support/world';
+
+const scrollIntoView = vi.fn();
+
+beforeAll(() => {
+  Element.prototype.scrollIntoView = scrollIntoView;
+});
+
+function currentMarks(): string[] {
+  return [...document.querySelectorAll('mark[data-find-current]')].map(
+    (m) => m.closest('div')?.textContent ?? '',
+  );
+}
 
 async function openFindOnCommentsTab(query: string): Promise<{
   rendered: ReturnType<typeof renderWithProviders>;
@@ -36,6 +48,18 @@ describe('find in file on the comments tab', () => {
     expect(await popup.findByText('1 of 3')).toBeVisible();
     await rendered.user.click(popup.getByRole('button', { name: 'Previous match' }));
     expect(await popup.findByText('3 of 3')).toBeVisible();
+  });
+
+  it('highlights every match in the comment messages and marks the current one', async () => {
+    const { rendered, popup } = await openFindOnCommentsTab('foo');
+    await popup.findByText('1 of 3');
+
+    expect(document.querySelectorAll('mark')).toHaveLength(3);
+    expect(currentMarks()).toEqual(['fix the foo']);
+    await rendered.user.click(popup.getByRole('button', { name: 'Next match' }));
+    await popup.findByText('2 of 3');
+    expect(currentMarks()).toEqual(['foo and more foo']);
+    expect(scrollIntoView).toHaveBeenCalled();
   });
 
   it('reports when nothing matches', async () => {

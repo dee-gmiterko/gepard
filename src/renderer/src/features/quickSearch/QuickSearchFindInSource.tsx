@@ -6,12 +6,12 @@ import { IconButton } from '../../components/IconButton';
 import { Inline } from '../../components/Layout';
 import { TextInput } from '../../components/TextInput';
 import { Caption } from '../../components/Caption';
-import { findHits, stepIndex } from '../../helpers/findHits';
+import { findHits, hitOrdinal, stepIndex } from '../../helpers/findHits';
 import { useActionHandler } from '../../keyboard/actionHandlers';
 import { useKeybindingOverrides } from '../../queries/keybindings';
 import { bindingKeyLabel } from '../../helpers/key';
 import { useQuickSearchAutoFocus } from './useQuickSearchAutoFocus';
-import type { FindSource } from './findSource';
+import { setFindHighlight, type FindSource } from './findSource';
 
 const messages = defineMessages({
   placeholder: {
@@ -67,8 +67,14 @@ export function QuickSearchFindInSource({
   const hit = position === -1 ? null : hits[position];
 
   useEffect(() => {
-    if (hit) source.reveal(hit);
-  }, [source, hit]);
+    setFindHighlight({
+      query: text,
+      currentId: hit?.id ?? null,
+      currentOrdinal: hit ? hitOrdinal(hits, hit) : 0,
+    });
+  }, [text, hits, hit]);
+
+  useEffect(() => () => setFindHighlight(null), []);
 
   function step(direction: 1 | -1): void {
     setIndex(stepIndex(position, hits.length, direction));

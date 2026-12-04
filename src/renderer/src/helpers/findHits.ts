@@ -27,3 +27,8 @@ export function findHits(items: readonly FindItem[], query: string): FindHit[] {
 export function stepIndex(index: number, count: number, direction: 1 | -1): number {
   return count === 0 ? 0 : (index + direction + count) % count;
 }
+
+// Position of a hit among the hits of its own item.
+export function hitOrdinal(hits: readonly FindHit[], hit: FindHit): number {
+  return hits.filter((h) => h.id === hit.id && h.from < hit.from).length;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findHits, stepIndex } from '../../src/helpers/findHits';
+import { findHits, hitOrdinal, stepIndex } from '../../src/helpers/findHits';
 
 const items = [
   { id: 'a', text: 'Hello world\nsay hello' },
@@ -27,5 +27,12 @@ describe('stepIndex', () => {
     expect(stepIndex(2, 3, 1)).toBe(0);
     expect(stepIndex(0, 3, -1)).toBe(2);
     expect(stepIndex(0, 0, 1)).toBe(0);
+  });
+});
+
+describe('hitOrdinal', () => {
+  it('numbers a hit among the hits of its own item', () => {
+    const hits = findHits(items, 'hello');
+    expect(hits.map((hit) => hitOrdinal(hits, hit))).toEqual([0, 1, 0]);
   });
 });
