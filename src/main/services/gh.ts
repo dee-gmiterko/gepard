@@ -29,6 +29,11 @@ import {
   PR_OVERVIEW_FIELDS,
 } from '../helpers/github/prOverview';
 import {
+  OVERVIEW_FILES_PAGE_QUERY,
+  OVERVIEW_THREADS_PAGE_QUERY,
+  OverviewFilesPageResponse,
+  type OverviewPrNode,
+  OverviewThreadsPageResponse,
   parseProjectOverview,
   PROJECT_OVERVIEW_QUERY,
   ProjectOverviewResponse,
@@ -654,7 +659,46 @@ export class GhService {
       owner,
       name: repo,
     });
+    const { open, closed } = res.data.repository;
+    await Promise.all(
+      [...open.nodes, ...closed.nodes].map((n) => this.completeOverviewPr(owner, repo, n)),
+    );
     return parseProjectOverview(res);
+  }
+
+  // The overview query caps files and review threads at 100 each; fetch the rest.
+  private async completeOverviewPr(owner: string, repo: string, pr: OverviewPrNode): Promise<void> {
+    const vars = { owner, name: repo, number: pr.number };
+    if (pr.files.pageInfo?.hasNextPage) {
+      const pages = paginateGraphql(
+        (endCursor) =>
+          this.gh.graphql(OverviewFilesPageResponse, OVERVIEW_FILES_PAGE_QUERY, {
+            ...vars,
+            endCursor,
+          }),
+        (page) => page.data.repository.pullRequest?.files.pageInfo,
+        pr.files.pageInfo.endCursor,
+      );
+      for await (const page of pages) {
+        pr.files.nodes.push(...(page.data.repository.pullRequest?.files.nodes ?? []));
+      }
+    }
+    if (pr.reviewThreads.pageInfo?.hasNextPage) {
+      const pages = paginateGraphql(
+        (endCursor) =>
+          this.gh.graphql(OverviewThreadsPageResponse, OVERVIEW_THREADS_PAGE_QUERY, {
+            ...vars,
+            endCursor,
+          }),
+        (page) => page.data.repository.pullRequest?.reviewThreads.pageInfo,
+        pr.reviewThreads.pageInfo.endCursor,
+      );
+      for await (const page of pages) {
+        pr.reviewThreads.nodes.push(
+          ...(page.data.repository.pullRequest?.reviewThreads.nodes ?? []),
+        );
+      }
+    }
   }
 
   async prOverview(
