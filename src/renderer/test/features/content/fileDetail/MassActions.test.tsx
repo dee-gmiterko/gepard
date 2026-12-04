@@ -13,6 +13,7 @@ describe('MassActions', () => {
   it.each([
     ['deletedSet', 'Full file removals: 2 other files'],
     ['removedSet', 'Removals only: 2 other files'],
+    ['movedSet', 'Moved files: 2 other files'],
   ] as const)('marks the %s files as viewed', async (prop, title) => {
     const calls: { paths: string[]; viewed: boolean }[] = [];
     const { user } = renderWithProviders(
