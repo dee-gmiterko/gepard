@@ -12,6 +12,7 @@ import { Inline, Stack } from '../../../components/Layout';
 import { Message } from '../../../components/Message';
 import { FileComments } from '../../commentEditor/FileComments';
 import { FilePrComments } from '../../commentEditor/FilePrComments';
+import { FileCommits } from './FileCommits';
 import { SymbolsTree } from './SymbolsTree';
 import { FileControls } from './FileControls';
 import { MassActions } from './massActions/MassActions';
@@ -89,6 +90,13 @@ const TAIL_LENGTH = 24;
 
 const Top = styled.div`
   min-width: 0;
+`;
+
+const Bottom = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
 `;
 
 const Body = styled.div`
@@ -174,7 +182,10 @@ export function FileDetailPanel(): React.JSX.Element | null {
               <FilePrComments key={path} path={path} />
             )}
           </Body>
-          <SymbolsTree path={path} />
+          <Bottom>
+            <FileCommits key={path} path={path} />
+            <SymbolsTree path={path} />
+          </Bottom>
         </>
       ) : (
         <Body>
