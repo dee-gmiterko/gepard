@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import type { FindItem } from '../../helpers/findHits';
 
-// Views without a code editor publish their message text here so find-in-file can search the data.
 export interface FindSource {
   items: readonly FindItem[];
 }
 
-// The query and the current match, as the nth occurrence within the item that holds it.
 export interface FindHighlight {
   query: string;
   currentId: string | null;
@@ -54,7 +52,6 @@ export function setFindHighlight(next: FindHighlight | null): void {
   notify();
 }
 
-// Highlight for one searchable item; null when the search does not concern it.
 export function useItemHighlight(id: string): ItemHighlight | null {
   const state = useSyncExternalStore(subscribe, () => highlight);
   return useMemo(

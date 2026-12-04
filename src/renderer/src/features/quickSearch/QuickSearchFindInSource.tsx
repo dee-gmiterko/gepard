@@ -48,7 +48,6 @@ const StepButton = styled(IconButton)`
   flex-shrink: 0;
 `;
 
-// Find-in-file over the message text of a view that has no code editor.
 export function QuickSearchFindInSource({
   source,
   onClose,

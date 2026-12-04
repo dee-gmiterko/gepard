@@ -1,7 +1,6 @@
 import { Markdown } from '../../components/markdown';
 import { useItemHighlight } from './findSource';
 
-// Markdown for a searchable item, marking the active find query in its text.
 export function FindMarkdown({
   findId,
   children,

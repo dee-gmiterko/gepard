@@ -102,7 +102,6 @@ const InlineProse = styled.span`
 
 export interface MarkdownHighlight {
   query: string;
-  // Which occurrence of the query is the current match, if it is in this text.
   current: number | null;
 }
 
