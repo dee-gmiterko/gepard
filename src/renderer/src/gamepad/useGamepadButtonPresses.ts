@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { newlyPressed } from '../helpers/gamepad';
 import { useGamepadFrames } from './useGamepadFrames';
+import { useWindowActive } from './useWindowActive';
 
 export function useGamepadButtonPresses(onPress: (button: number) => void, enabled = true): void {
   const onPressRef = useRef(onPress);
@@ -8,12 +9,13 @@ export function useGamepadButtonPresses(onPress: (button: number) => void, enabl
     onPressRef.current = onPress;
   });
   const previousRef = useRef(new Map<number, boolean[]>());
+  const active = useWindowActive();
 
   useEffect(() => {
     const states = previousRef.current;
     states.clear();
     return () => states.clear();
-  }, [enabled]);
+  }, [enabled, active]);
 
   useGamepadFrames((pads) => {
     for (const pad of pads) {

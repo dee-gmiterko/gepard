@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   INITIAL_REPEAT_STATE,
   scrollStep,
@@ -9,6 +9,7 @@ import {
 import { activateFocused, findScrollTarget, moveFocus } from './domTargets';
 import { useGamepadButtonPresses } from './useGamepadButtonPresses';
 import { useGamepadFrames } from './useGamepadFrames';
+import { useWindowActive } from './useWindowActive';
 
 const LEFT_STICK = [0, 1] as const;
 const RIGHT_STICK = [2, 3] as const;
@@ -16,6 +17,11 @@ const LEFT_STICK_CLICK = 10;
 
 export function useGamepadNavigation(): void {
   const repeatRef = useRef<RepeatState>(INITIAL_REPEAT_STATE);
+  const active = useWindowActive();
+
+  useEffect(() => {
+    repeatRef.current = INITIAL_REPEAT_STATE;
+  }, [active]);
 
   useGamepadButtonPresses((button) => {
     if (button === LEFT_STICK_CLICK) activateFocused();

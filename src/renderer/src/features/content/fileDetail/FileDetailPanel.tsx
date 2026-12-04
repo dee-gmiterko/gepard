@@ -7,11 +7,13 @@ import { useSetLayout } from '../../../queries/projects';
 import { useIsCheckedOutChangedFile } from '../../../queries/review';
 import { ellipsis } from '../../../components/Ellipsis';
 import { IconButton } from '../../../components/IconButton';
+import { ResizableSection } from '../../../components/ResizableSection';
 import { ResizablePanel } from '../../../components/ResizablePanel';
 import { Inline, Stack } from '../../../components/Layout';
 import { Message } from '../../../components/Message';
 import { FileComments } from '../../commentEditor/FileComments';
 import { FilePrComments } from '../../commentEditor/FilePrComments';
+import { FileCommits } from './FileCommits';
 import { SymbolsTree } from './SymbolsTree';
 import { FileControls } from './FileControls';
 import { MassActions } from './massActions/MassActions';
@@ -19,6 +21,8 @@ import { useMassActions } from './massActions/useMassActions';
 
 const MIN_WIDTH = 220;
 const MAX_WIDTH = 640;
+const MIN_BOTTOM_HEIGHT = 120;
+const MAX_BOTTOM_HEIGHT = 1200;
 
 const messages = defineMessages({
   title: {
@@ -42,7 +46,7 @@ const messages = defineMessages({
 const Panel = styled(ResizablePanel)`
   position: relative;
   display: grid;
-  grid-template-rows: auto minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   min-height: 0;
   border-left: 1px solid ${({ theme }) => theme.colors.border};
   background: ${({ theme }) => theme.colors.bgSubtle};
@@ -91,6 +95,14 @@ const Top = styled.div`
   min-width: 0;
 `;
 
+const Bottom = styled(ResizableSection)`
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+`;
+
 const Body = styled.div`
   min-height: 0;
   overflow: auto;
@@ -110,6 +122,11 @@ export function FileDetailPanel(): React.JSX.Element | null {
   function commitWidth(value: number): void {
     dispatch({ type: 'layout/setFileCommentsPanelWidth', width: value });
     setLayout.mutate({ ...layout, fileCommentsPanelWidth: value });
+  }
+
+  function commitBottomHeight(value: number): void {
+    dispatch({ type: 'layout/setFileDetailBottomHeight', height: value });
+    setLayout.mutate({ ...layout, fileDetailBottomHeight: value });
   }
 
   if (!layout.fileCommentsPanelOpen) return null;
@@ -174,7 +191,17 @@ export function FileDetailPanel(): React.JSX.Element | null {
               <FilePrComments key={path} path={path} />
             )}
           </Body>
-          <SymbolsTree path={path} />
+          <Bottom
+            height={layout.fileDetailBottomHeight}
+            min={MIN_BOTTOM_HEIGHT}
+            max={MAX_BOTTOM_HEIGHT}
+            maxShare={0.8}
+            edge="top"
+            onCommit={commitBottomHeight}
+          >
+            <FileCommits key={path} path={path} />
+            <SymbolsTree path={path} />
+          </Bottom>
         </>
       ) : (
         <Body>

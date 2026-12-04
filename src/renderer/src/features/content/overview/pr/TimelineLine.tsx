@@ -2,6 +2,7 @@ import { defineMessages, FormattedDate, FormattedMessage } from 'react-intl';
 import styled from 'styled-components';
 import { MessageSquare } from 'react-feather';
 import { Caption } from '../../../../components/Caption';
+import { Sha } from '../../../../components/Sha';
 import type { Theme } from '../../../../theme/tokens';
 import type { TimelineGroup, TimelineKind } from '../../../../helpers/overview';
 import { LinkButton } from '../shared/overviewStyles';
@@ -33,7 +34,6 @@ const messages = defineMessages({
 });
 
 const DOT_SIZE = 9;
-const SHORT_SHA_LENGTH = 7;
 
 const DOT_CENTER = ({ theme }: { theme: Theme }): string => `calc(${theme.space[1]} + 0.5lh)`;
 
@@ -101,10 +101,6 @@ const CommentMarker = styled.span`
 
 const Text = styled.div`
   overflow-wrap: anywhere;
-`;
-
-const Sha = styled.span`
-  font-family: ${({ theme }) => theme.font.mono};
 `;
 
 const Meta = styled(Caption)`
@@ -175,7 +171,7 @@ export function TimelineLine({ group }: { group: TimelineGroup }): React.JSX.Ele
       <Text>{onClick ? <LinkButton onClick={onClick}>{text}</LinkButton> : text}</Text>
       <Meta>
         {group.kind === 'commit' && <span>{actor}</span>}
-        {first.sha && <Sha>{first.sha.slice(0, SHORT_SHA_LENGTH)}</Sha>}
+        {first.sha && <Sha sha={first.sha} />}
         <FormattedDate value={group.at} timeStyle="short" />
         {group.kind === 'comment' && count > 1 && (
           <FormattedMessage {...messages.commentCount} values={{ count }} />

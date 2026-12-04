@@ -5,6 +5,7 @@ import { Combobox } from '../../components/Combobox';
 import { IconField } from '../../components/IconField';
 import { usePrCommits, useCommits } from '../../queries/prs';
 import { unionByKey } from '../../helpers/array';
+import { shortSha } from '../../helpers/sha';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useTargeting } from '../../state/hooks';
 import { useTargetActions } from './useTargetActions';
@@ -49,7 +50,7 @@ export function CommitTarget(): React.JSX.Element {
   const getCommitLabel = useCallback(
     (commit: Commit) =>
       intl.formatMessage(messages.commitLabel, {
-        sha: commit.oid.slice(0, 7),
+        sha: shortSha(commit.oid),
         headline: commit.messageHeadline,
       }),
     [intl],
@@ -65,7 +66,7 @@ export function CommitTarget(): React.JSX.Element {
   );
 
   const unresolvedLabel =
-    value === null && targeting.commit !== null ? targeting.commit.slice(0, 7) : undefined;
+    value === null && targeting.commit !== null ? shortSha(targeting.commit) : undefined;
 
   return (
     <IconField icon={GitCommit}>

@@ -27,3 +27,22 @@ export const ResizeHandle = styled.div`
     }
   }
 `;
+
+export const RowResizeHandle = styled(ResizeHandle)`
+  top: auto;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 6px;
+  cursor: row-resize;
+
+  @media (pointer: coarse) {
+    &::before {
+      top: -12px;
+      bottom: -12px;
+      left: 0;
+      right: 0;
+    }
+  }
+`;

@@ -44,6 +44,8 @@ export interface Targeting {
 export interface Layout {
   sidePanelWidth: number;
   fileCommentsPanelWidth: number;
+  fileDetailBottomHeight: number;
+  fileCommitsListHeight: number;
   fileCommentsPanelOpen: boolean;
   hideViewedFiles: boolean;
   fileControlsDocked: boolean;
@@ -59,6 +61,8 @@ export interface Layout {
 export const defaultLayout: Layout = {
   sidePanelWidth: 300,
   fileCommentsPanelWidth: 300,
+  fileDetailBottomHeight: 240,
+  fileCommitsListHeight: 160,
   fileCommentsPanelOpen: false,
   hideViewedFiles: false,
   fileControlsDocked: false,
@@ -133,6 +137,8 @@ export type UiAction =
   | { type: 'sidePanel/setTab'; tab: SidePanelTab | null; focus?: boolean }
   | { type: 'layout/setSidePanelWidth'; width: number }
   | { type: 'layout/setFileCommentsPanelWidth'; width: number }
+  | { type: 'layout/setFileDetailBottomHeight'; height: number }
+  | { type: 'layout/setFileCommitsListHeight'; height: number }
   | { type: 'layout/setFileCommentsPanelOpen'; open: boolean }
   | { type: 'layout/setHideViewedFiles'; hide: boolean }
   | { type: 'layout/setFileControlsDocked'; docked: boolean }
@@ -235,6 +241,10 @@ export function uiReducer(state: UiState, action: UiAction): UiState {
       return withLayout(state, { ...state.layout, sidePanelWidth: action.width });
     case 'layout/setFileCommentsPanelWidth':
       return withLayout(state, { ...state.layout, fileCommentsPanelWidth: action.width });
+    case 'layout/setFileDetailBottomHeight':
+      return withLayout(state, { ...state.layout, fileDetailBottomHeight: action.height });
+    case 'layout/setFileCommitsListHeight':
+      return withLayout(state, { ...state.layout, fileCommitsListHeight: action.height });
     case 'layout/setFileCommentsPanelOpen':
       return withLayout(state, { ...state.layout, fileCommentsPanelOpen: action.open });
     case 'layout/setHideViewedFiles':

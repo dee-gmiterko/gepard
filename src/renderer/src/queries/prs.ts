@@ -62,6 +62,19 @@ export function useCommits(search?: string) {
   });
 }
 
+export function useFileCommits(path: string, enabled: boolean) {
+  const targeting = useTargeting();
+  const projectId = useProjectId() ?? '';
+  const pr = targeting.pr;
+  const prQuery = usePrCommitList(enabled ? pr : null, path);
+  const repoQuery = useQuery({
+    queryKey: qk.commits(projectId, undefined, path),
+    queryFn: () => invoke('commits.list', { projectId, path }),
+    enabled: enabled && pr === null && Boolean(projectId),
+  });
+  return pr === null ? repoQuery : prQuery;
+}
+
 export function useCommitGraph(pr: number | null) {
   const projectId = useProjectId() ?? '';
   return useInfiniteQuery({

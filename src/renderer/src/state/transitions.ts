@@ -20,6 +20,8 @@ export function withLayout(state: UiState, layout: Layout): UiState {
   const same =
     prev.sidePanelWidth === layout.sidePanelWidth &&
     prev.fileCommentsPanelWidth === layout.fileCommentsPanelWidth &&
+    prev.fileDetailBottomHeight === layout.fileDetailBottomHeight &&
+    prev.fileCommitsListHeight === layout.fileCommitsListHeight &&
     prev.fileCommentsPanelOpen === layout.fileCommentsPanelOpen &&
     prev.hideViewedFiles === layout.hideViewedFiles &&
     prev.fileControlsDocked === layout.fileControlsDocked &&
