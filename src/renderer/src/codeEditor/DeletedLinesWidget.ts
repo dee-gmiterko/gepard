@@ -1,4 +1,6 @@
 import { WidgetType } from '@codemirror/view';
+import { findColors } from '../helpers/color';
+import { createSwatch } from './colorSwatches';
 
 export class DeletedLinesWidget extends WidgetType {
   constructor(private readonly lines: readonly string[]) {
@@ -15,7 +17,12 @@ export class DeletedLinesWidget extends WidgetType {
     for (const text of this.lines) {
       const line = document.createElement('div');
       line.className = 'cm-deleted-line';
-      line.textContent = text || '​';
+      let cursor = 0;
+      for (const m of findColors(text)) {
+        line.append(text.slice(cursor, m.from), createSwatch(m.css), text.slice(m.from, m.to));
+        cursor = m.to;
+      }
+      line.append(text.slice(cursor) || (cursor === 0 ? '​' : ''));
       block.append(line);
     }
     return block;
