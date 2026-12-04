@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 
 branch="testing-merged"
 
+generated=(extensions/catalog.json)
+
 include=()
 exclude=()
 
@@ -66,11 +68,18 @@ for pr in "${prs[@]}"; do
   echo "Merging PR #$pr"
   # pull/<n>/head also covers PRs opened from forks.
   git fetch origin "pull/$pr/head"
-  if ! git merge --no-edit -m "Merge PR #$pr into $branch" FETCH_HEAD; then
-    git merge --abort
-    echo "PR #$pr does not merge cleanly into $branch." >&2
-    exit 1
+  if ! git merge --no-commit --no-ff FETCH_HEAD; then
+    mapfile -t conflicted < <(git diff --name-only --diff-filter=U)
+    if [[ -n "$(printf '%s\n' "${conflicted[@]}" | grep -vxFf <(printf '%s\n' "${generated[@]}") || true)" ]]; then
+      git merge --abort
+      echo "PR #$pr does not merge cleanly into $branch." >&2
+      exit 1
+    fi
+    git checkout --ours -- "${conflicted[@]}"
   fi
+  yarn catalog:refresh
+  git add -A
+  git commit -m "Merge PR #$pr into $branch"
 done
 
 yarn install --immutable
