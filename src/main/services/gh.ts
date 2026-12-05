@@ -666,7 +666,6 @@ export class GhService {
     return parseProjectOverview(res);
   }
 
-  // The overview query caps files and review threads at 100 each; fetch the rest.
   private async completeOverviewPr(owner: string, repo: string, pr: OverviewPrNode): Promise<void> {
     const vars = { owner, name: repo, number: pr.number };
     if (pr.files.pageInfo?.hasNextPage) {

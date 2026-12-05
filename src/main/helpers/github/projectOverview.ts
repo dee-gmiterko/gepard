@@ -59,7 +59,6 @@ query($owner:String!, $name:String!) {
 const OVERVIEW_THREADS = 'reviewThreads';
 const OVERVIEW_FILES = 'files';
 
-// Follow-up pages for the connections the overview query caps at 100 nodes.
 function overviewPageQuery(field: string, nodeFields: string): string {
   return `
 query($owner:String!, $name:String!, $number:Int!, $endCursor:String) {
