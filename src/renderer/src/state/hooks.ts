@@ -5,6 +5,7 @@ import type {
   UiState,
   HeaderStatus,
   LightboxContent,
+  FindState,
   Layout,
   MainTab,
   QuickSearchMode,
@@ -103,4 +104,8 @@ export function useTargetCommit(): string | null {
 
 export function useTargetPath(): string | null {
   return useUiSelector((s) => s.targeting.path);
+}
+
+export function useFindState(): FindState {
+  return useUiSelector((s) => s.find);
 }

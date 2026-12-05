@@ -13,7 +13,9 @@ import { OutdatedBadge, ResolvedBadge } from '../../components/StatusBadge';
 import { Byline } from '../../components/Byline';
 import { Surface } from '../../components/Surface';
 import { fieldChrome, textFieldBase } from '../../components/TextInput';
+import type { FindItem } from '../../helpers/findHits';
 import { Markdown } from '../../components/markdown';
+import { useItemHighlight } from '../../state/find';
 import { useDeleteComment } from '../../queries/comments';
 import { useViewer } from '../../queries/projects';
 import { authorDisplayName } from '../../helpers/actor';
@@ -56,6 +58,7 @@ interface ThreadWidgetProps {
   draftAnchor?: DraftAnchor;
   onClose?: () => void;
   onOpen?: () => void;
+  findItems?: ReadonlyMap<string, FindItem>;
 }
 
 const Wrapper = styled(Surface)`
@@ -106,11 +109,23 @@ const ReplyPlaceholder = styled.button`
   }
 `;
 
+function CommentBody({
+  comment,
+  item,
+}: {
+  comment: Comment;
+  item: FindItem | null;
+}): React.JSX.Element {
+  const highlight = useItemHighlight(item);
+  return <Markdown highlight={highlight}>{comment.body}</Markdown>;
+}
+
 export function ThreadWidget({
   thread,
   draftAnchor,
   onClose,
   onOpen,
+  findItems,
 }: ThreadWidgetProps): React.JSX.Element | null {
   const intl = useIntl();
   const checkoutHead = useCheckoutHead();
@@ -199,7 +214,7 @@ export function ThreadWidget({
             )}
           </RowActions>
         </Inline>
-        <Markdown>{comment.body}</Markdown>
+        <CommentBody comment={comment} item={findItems?.get(comment.id) ?? null} />
       </CommentRow>
     );
   }

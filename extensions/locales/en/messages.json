@@ -401,6 +401,7 @@
   "pr.newPrModal.title": "New pull request",
   "pr.newPrModal.titleField": "Title",
   "quickSearch.dialog": "Quick search",
+  "quickSearch.find.count": "{index} of {total}",
   "quickSearch.find.hint": "{next}: next match, {previous}: previous, Esc: close.",
   "quickSearch.find.line": "Line {line}",
   "quickSearch.find.next": "Next match",

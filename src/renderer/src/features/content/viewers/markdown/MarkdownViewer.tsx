@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import styled from 'styled-components';
 import { defineMessages, FormattedMessage } from 'react-intl';
 import { useCurrentHead } from '../../../../queries/projects';
@@ -6,9 +7,12 @@ import { Message } from '../../../../components/Message';
 import {
   Markdown,
   markdownDiffSegments,
+  markdownText,
   type MarkdownSegment,
   type MarkdownViewType,
 } from '../../../../components/markdown';
+import { FindItem } from '../../../../helpers/findHits';
+import { useItemHighlight, useRegisterFindSource, type FindSource } from '../../../../state/find';
 import { CodeViewer } from '../code/CodeViewer';
 import { DiffViewer } from '../diff/DiffViewer';
 
@@ -45,28 +49,68 @@ function Loading(): React.JSX.Element {
   );
 }
 
+function useMarkdownFindSource(items: FindItem[]): void {
+  const source = useMemo<FindSource | null>(() => (items.length > 0 ? { items } : null), [items]);
+  useRegisterFindSource(source);
+}
+
 function FilePreview({ path }: { path: string }): React.JSX.Element {
   const sha = useCurrentHead() ?? '';
   const { data } = useFileContent(sha, path);
+  const item = useMemo(
+    () => (data?.kind === 'text' ? new FindItem(markdownText(data.text)) : null),
+    [data],
+  );
+  useMarkdownFindSource(useMemo(() => (item ? [item] : []), [item]));
+  const highlight = useItemHighlight(item);
   if (!data) return <Loading />;
   if (data.kind !== 'text') return <CodeViewer path={path} />;
   return (
     <Page>
-      <Markdown>{data.text}</Markdown>
+      <Markdown highlight={highlight}>{data.text}</Markdown>
     </Page>
+  );
+}
+
+function SegmentBlock({
+  segment,
+  item,
+}: {
+  segment: MarkdownSegment;
+  item: FindItem;
+}): React.JSX.Element {
+  const highlight = useItemHighlight(item);
+  return (
+    <Block $kind={segment.kind}>
+      <Markdown highlight={highlight}>{segment.text}</Markdown>
+    </Block>
   );
 }
 
 function DiffPreview({ path }: { path: string }): React.JSX.Element {
   const { data } = useFileDiff(path);
+  const segments = useMemo(
+    () =>
+      data?.kind === 'text'
+        ? markdownDiffSegments(data.rows).map((segment) => ({
+            segment,
+            item: new FindItem(markdownText(segment.text)),
+          }))
+        : [],
+    [data],
+  );
+  useMarkdownFindSource(
+    useMemo(
+      () => (data?.kind === 'text' && data.rows.length > 0 ? segments.map((s) => s.item) : []),
+      [data, segments],
+    ),
+  );
   if (!data) return <Loading />;
   if (data.kind !== 'text' || data.rows.length === 0) return <DiffViewer path={path} />;
   return (
     <Page>
-      {markdownDiffSegments(data.rows).map((segment) => (
-        <Block key={segment.key} $kind={segment.kind}>
-          <Markdown>{segment.text}</Markdown>
-        </Block>
+      {segments.map(({ segment, item }) => (
+        <SegmentBlock key={segment.key} segment={segment} item={item} />
       ))}
     </Page>
   );

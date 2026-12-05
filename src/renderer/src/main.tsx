@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import { UiProvider } from './state/UiProvider';
+import { FindProvider } from './state/FindProvider';
 import { ActionHandlersProvider } from './keyboard/ActionHandlersProvider';
 import { ToastHost } from './state/ToastHost';
 import { LightboxHost } from './state/LightboxHost';
@@ -28,11 +29,13 @@ createRoot(rootElement).render(
         <AppThemeProvider>
           <UiProvider>
             <ActionHandlersProvider>
-              <ErrorBoundary>
-                <App />
-              </ErrorBoundary>
-              <LightboxHost />
-              <ToastHost />
+              <FindProvider>
+                <ErrorBoundary>
+                  <App />
+                </ErrorBoundary>
+                <LightboxHost />
+                <ToastHost />
+              </FindProvider>
             </ActionHandlersProvider>
           </UiProvider>
         </AppThemeProvider>

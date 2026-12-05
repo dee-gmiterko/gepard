@@ -39,6 +39,21 @@ export function matchOffsets(
   return occurrences(folded, needleFor(text, query));
 }
 
+export function nonOverlappingOffsets(
+  text: string,
+  query: string,
+  folded: string = foldCase(text),
+): number[] {
+  const out: number[] = [];
+  let end = 0;
+  for (const from of matchOffsets(text, query, folded)) {
+    if (from < end) continue;
+    out.push(from);
+    end = from + query.length;
+  }
+  return out;
+}
+
 function fuzzyLineMatch(text: string, query: string): TextMatch | null {
   let best: { score: number; from: number; to: number } | null = null;
   let lineStart = 0;

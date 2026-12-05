@@ -5,11 +5,14 @@ import type { ReviewThread } from '@gepard/common';
 import { useUiDispatch } from '../../../state/UiContext';
 import { useTargetPr } from '../../../state/hooks';
 import { useComments } from '../../../queries/comments';
+import { markdownText } from '../../../components/markdown';
 import { Message } from '../../../components/Message';
 import { PrCommentComposer } from '../../commentEditor/PrCommentComposer';
 import { ThreadWidget } from '../../commentEditor/ThreadWidget';
 import { ComposeIssueButton } from '../issue/ComposeIssueButton';
+import { useRegisterFindSource, type FindSource } from '../../../state/find';
 import { sortThreadsChronologically } from '../../../helpers/comment';
+import { FindItem } from '../../../helpers/findHits';
 
 const Panel = styled.div`
   display: flex;
@@ -69,6 +72,20 @@ export function CommentsTab(): React.JSX.Element {
   const { data: threads = [], isLoading } = useComments();
 
   const ordered = useMemo(() => sortThreadsChronologically(threads), [threads]);
+  const findItems = useMemo(
+    () =>
+      new Map(
+        ordered.flatMap((thread) =>
+          thread.comments.map((c): [string, FindItem] => [
+            c.id,
+            new FindItem(markdownText(c.body)),
+          ]),
+        ),
+      ),
+    [ordered],
+  );
+  const findSource = useMemo<FindSource>(() => ({ items: [...findItems.values()] }), [findItems]);
+  useRegisterFindSource(findSource);
 
   if (isLoading)
     return (
@@ -105,7 +122,11 @@ export function CommentsTab(): React.JSX.Element {
         ) : (
           ordered.map((thread) => (
             <ThreadGroup key={thread.id}>
-              <ThreadWidget thread={thread} onOpen={() => openThread(thread)} />
+              <ThreadWidget
+                thread={thread}
+                onOpen={() => openThread(thread)}
+                findItems={findItems}
+              />
             </ThreadGroup>
           ))
         )}
