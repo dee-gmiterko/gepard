@@ -3,6 +3,8 @@ import {
   ForkFields,
   IsoDate,
   PrState,
+  GqlError,
+  GqlPageInfo,
   ReviewState,
   type OverviewActivity,
   type OverviewPr,
@@ -27,8 +29,8 @@ fragment PrFields on PullRequest {
   author { login }
   comments { totalCount }
   latestOpinionatedReviews(first:1) { totalCount }
-  reviewThreads(first:100) { nodes { isResolved comments { totalCount } } }
-  files(first:100) { nodes { viewerViewedState } }
+  reviewThreads(first:100) { pageInfo { hasNextPage endCursor } nodes { isResolved comments { totalCount } } }
+  files(first:100) { pageInfo { hasNextPage endCursor } nodes { viewerViewedState } }
 }
 query($owner:String!, $name:String!) {
   repository(owner:$owner, name:$name) {
@@ -54,6 +56,29 @@ query($owner:String!, $name:String!) {
   }
 }`;
 
+const OVERVIEW_THREADS = 'reviewThreads';
+const OVERVIEW_FILES = 'files';
+
+function overviewPageQuery(field: string, nodeFields: string): string {
+  return `
+query($owner:String!, $name:String!, $number:Int!, $endCursor:String) {
+  repository(owner:$owner, name:$name) {
+    pullRequest(number:$number) {
+      ${field}(first:100, after:$endCursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes { ${nodeFields} }
+      }
+    }
+  }
+}`;
+}
+
+export const OVERVIEW_THREADS_PAGE_QUERY = overviewPageQuery(
+  OVERVIEW_THREADS,
+  'isResolved comments { totalCount }',
+);
+export const OVERVIEW_FILES_PAGE_QUERY = overviewPageQuery(OVERVIEW_FILES, 'viewerViewedState');
+
 const Author = z.object({ login: z.string() }).nullable();
 
 const TimelineNode = z.object({
@@ -68,6 +93,35 @@ const TimelineNode = z.object({
   state: ReviewState.optional(),
   createdAt: IsoDate.optional(),
   author: Author.optional(),
+});
+
+const ThreadNode = z.object({
+  isResolved: z.boolean(),
+  comments: z.object({ totalCount: z.int().nonnegative() }),
+});
+
+const FileNode = z.object({ viewerViewedState: z.string() });
+
+export const OverviewThreadsPageResponse = z.object({
+  data: z.object({
+    repository: z.object({
+      pullRequest: z
+        .object({ reviewThreads: z.object({ pageInfo: GqlPageInfo, nodes: z.array(ThreadNode) }) })
+        .nullable(),
+    }),
+  }),
+  errors: z.array(GqlError).optional(),
+});
+
+export const OverviewFilesPageResponse = z.object({
+  data: z.object({
+    repository: z.object({
+      pullRequest: z
+        .object({ files: z.object({ pageInfo: GqlPageInfo, nodes: z.array(FileNode) }) })
+        .nullable(),
+    }),
+  }),
+  errors: z.array(GqlError).optional(),
 });
 
 const PrNode = ForkFields.extend({
@@ -95,15 +149,8 @@ const PrNode = ForkFields.extend({
   author: Author,
   comments: z.object({ totalCount: z.int().nonnegative() }),
   latestOpinionatedReviews: z.object({ totalCount: z.int().nonnegative() }),
-  reviewThreads: z.object({
-    nodes: z.array(
-      z.object({
-        isResolved: z.boolean(),
-        comments: z.object({ totalCount: z.int().nonnegative() }),
-      }),
-    ),
-  }),
-  files: z.object({ nodes: z.array(z.object({ viewerViewedState: z.string() })) }),
+  reviewThreads: z.object({ pageInfo: GqlPageInfo.optional(), nodes: z.array(ThreadNode) }),
+  files: z.object({ pageInfo: GqlPageInfo.optional(), nodes: z.array(FileNode) }),
 });
 
 const OpenPrNode = PrNode.extend({
@@ -128,6 +175,8 @@ export const ProjectOverviewResponse = z.object({
   errors: z.array(z.object({ message: z.string() })).optional(),
 });
 export type ProjectOverviewResponse = z.infer<typeof ProjectOverviewResponse>;
+
+export type OverviewPrNode = z.infer<typeof PrNode>;
 
 export const ACTIVITY_LIMIT = 15;
 
