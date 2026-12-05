@@ -1,14 +1,11 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
-import styled from 'styled-components';
 import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 import { ChevronDown, ChevronUp } from 'react-feather';
 import { useActiveEditor } from '../../codeEditor/activeEditor';
 import { revealDocRange } from '../../codeEditor/reveal';
-import { IconButton } from '../../components/IconButton';
 import { Inline } from '../../components/Layout';
 import { TextInput } from '../../components/TextInput';
 import { Message } from '../../components/Message';
-import { Caption } from '../../components/Caption';
 import {
   findBestMatch,
   foldCase,
@@ -20,21 +17,14 @@ import { useActionHandler } from '../../keyboard/actionHandlers';
 import { useKeybindingOverrides } from '../../queries/keybindings';
 import { bindingKeyLabel } from '../../helpers/key';
 import { useQuickSearchAutoFocus } from './useQuickSearchAutoFocus';
-import { useFindSource } from './findSource';
+import { useFindSource } from '../../state/find';
+import { findMessages, FindStatus, FindStepButton } from './findCommon';
 import { QuickSearchFindInSource } from './QuickSearchFindInSource';
 
 const messages = defineMessages({
-  findPlaceholder: {
-    id: 'quickSearch.find.placeholder',
-    defaultMessage: 'Find in file…',
-  },
   findNoEditor: {
     id: 'quickSearch.find.noEditor',
     defaultMessage: 'No text file is open.',
-  },
-  findHint: {
-    id: 'quickSearch.find.hint',
-    defaultMessage: '{next}: next match, {previous}: previous, Esc: close.',
   },
   findLine: {
     id: 'quickSearch.find.line',
@@ -44,32 +34,12 @@ const messages = defineMessages({
     id: 'quickSearch.find.position',
     defaultMessage: '{index} of {total} · Line {line}',
   },
-  findPrevious: {
-    id: 'quickSearch.find.previous',
-    defaultMessage: 'Previous match',
-  },
-  findNext: {
-    id: 'quickSearch.find.next',
-    defaultMessage: 'Next match',
-  },
-  noMatches: {
-    id: 'quickSearch.find.noMatches',
-    defaultMessage: 'No matches.',
-  },
 });
-
-const QuickSearchStatus = styled(Caption)`
-  padding: 0 ${({ theme }) => theme.space[1]};
-`;
-
-const StepButton = styled(IconButton)`
-  flex-shrink: 0;
-`;
 
 export function QuickSearchFindInFile({ onClose }: { onClose: () => void }): React.JSX.Element {
   const editor = useActiveEditor();
   const source = useFindSource();
-  if (!editor && source) return <QuickSearchFindInSource source={source} onClose={onClose} />;
+  if (!editor && source) return <QuickSearchFindInSource onClose={onClose} />;
   return <QuickSearchFindInEditor onClose={onClose} />;
 }
 
@@ -120,7 +90,7 @@ function QuickSearchFindInEditor({ onClose }: { onClose: () => void }): React.JS
           ref={inputRef}
           type="text"
           value={text}
-          placeholder={intl.formatMessage(messages.findPlaceholder)}
+          placeholder={intl.formatMessage(findMessages.placeholder)}
           disabled={!editor}
           onChange={(e) => {
             setText(e.target.value);
@@ -128,16 +98,16 @@ function QuickSearchFindInEditor({ onClose }: { onClose: () => void }): React.JS
           }}
           onKeyDown={onKeyDown}
         />
-        <StepButton
+        <FindStepButton
           icon={ChevronUp}
-          label={intl.formatMessage(messages.findPrevious)}
+          label={intl.formatMessage(findMessages.previous)}
           disabled={!canStep}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => step(-1)}
         />
-        <StepButton
+        <FindStepButton
           icon={ChevronDown}
-          label={intl.formatMessage(messages.findNext)}
+          label={intl.formatMessage(findMessages.next)}
           disabled={!canStep}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => step(1)}
@@ -148,7 +118,7 @@ function QuickSearchFindInEditor({ onClose }: { onClose: () => void }): React.JS
           <FormattedMessage {...messages.findNoEditor} />
         </Message>
       ) : (
-        <QuickSearchStatus>
+        <FindStatus>
           {line !== null && index !== -1 ? (
             <FormattedMessage
               {...messages.findPosition}
@@ -157,17 +127,17 @@ function QuickSearchFindInEditor({ onClose }: { onClose: () => void }): React.JS
           ) : line !== null ? (
             <FormattedMessage {...messages.findLine} values={{ line }} />
           ) : text ? (
-            <FormattedMessage {...messages.noMatches} />
+            <FormattedMessage {...findMessages.noMatches} />
           ) : (
             <FormattedMessage
-              {...messages.findHint}
+              {...findMessages.hint}
               values={{
                 next: bindingKeyLabel('findNext', overrides),
                 previous: bindingKeyLabel('findPrevious', overrides),
               }}
             />
           )}
-        </QuickSearchStatus>
+        </FindStatus>
       )}
     </>
   );

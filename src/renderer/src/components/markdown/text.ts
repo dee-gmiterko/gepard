@@ -1,17 +1,22 @@
 import { parser, RuleType } from 'markdown-to-jsx/react';
 
+export interface TextNode {
+  node: object;
+  text: string;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function collect(value: unknown, out: string[]): void {
+function collect(value: unknown, out: TextNode[]): void {
   if (Array.isArray(value)) {
     for (const item of value) collect(item, out);
     return;
   }
   if (!isRecord(value)) return;
   if (value.type === RuleType.text && typeof value.text === 'string') {
-    out.push(value.text);
+    out.push({ node: value, text: value.text });
   } else if (value.type === RuleType.table) {
     collect(value.header, out);
     collect(value.cells, out);
@@ -20,9 +25,26 @@ function collect(value: unknown, out: string[]): void {
   }
 }
 
-// The text nodes the renderer shows, in render order, so find hits match the highlighted marks.
+const SEPARATOR = '\n';
+
+export function textNodes(ast: unknown): TextNode[] {
+  const out: TextNode[] = [];
+  collect(ast, out);
+  return out;
+}
+
+export function textOffsets(nodes: readonly TextNode[]): WeakMap<object, number> {
+  const offsets = new WeakMap<object, number>();
+  let at = 0;
+  for (const { node, text } of nodes) {
+    offsets.set(node, at);
+    at += text.length + SEPARATOR.length;
+  }
+  return offsets;
+}
+
 export function markdownText(source: string): string {
-  const out: string[] = [];
-  collect(parser(source, { disableParsingRawHTML: true }), out);
-  return out.join('\n');
+  return textNodes(parser(source, { disableParsingRawHTML: true }))
+    .map((node) => node.text)
+    .join(SEPARATOR);
 }

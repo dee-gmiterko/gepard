@@ -3,6 +3,7 @@ import type { MessageDescriptor } from 'react-intl';
 import type { ContextMenuLineTarget, ContextMenuRequest, DiffSide } from '@gepard/common';
 import type { ReportTone } from '../errors/report';
 import { canMarkViewed, viewedAfter, type ReviewFiles } from '../helpers/review';
+import { clampPosition, stepIndex } from '../helpers/findHits';
 import {
   acceptFile,
   closeFile,
@@ -75,6 +76,11 @@ export const defaultLayout: Layout = {
   markdownPreview: false,
 };
 
+export interface FindState {
+  query: string;
+  index: number;
+}
+
 export interface UiState {
   projectId: string | null;
   targeting: Targeting;
@@ -94,6 +100,7 @@ export interface UiState {
   settingsOpen: boolean;
   lightbox: LightboxContent | null;
   quickSearch: QuickSearchMode | null;
+  find: FindState;
   contextMenu: ContextMenuRequest | null;
   contextMenuLineTarget: ContextMenuLineTarget | null;
   commentDrafts: Record<string, string>;
@@ -118,6 +125,7 @@ export const initialUiState: UiState = {
   settingsOpen: false,
   lightbox: null,
   quickSearch: null,
+  find: { query: '', index: 0 },
   contextMenu: null,
   contextMenuLineTarget: null,
   commentDrafts: {},
@@ -168,6 +176,9 @@ export type UiAction =
   | { type: 'lightbox/close' }
   | { type: 'quickSearch/open'; mode: QuickSearchMode }
   | { type: 'quickSearch/close' }
+  | { type: 'find/setQuery'; query: string }
+  | { type: 'find/step'; direction: 1 | -1; count: number }
+  | { type: 'find/close' }
   | { type: 'contextMenu/open'; menu: ContextMenuRequest }
   | { type: 'contextMenu/close' }
   | { type: 'contextMenu/setLineTarget'; target: ContextMenuLineTarget }
@@ -349,6 +360,23 @@ export function uiReducer(state: UiState, action: UiAction): UiState {
     case 'quickSearch/open':
       if (state.quickSearch === action.mode) return state;
       return { ...state, quickSearch: action.mode };
+    case 'find/setQuery':
+      return { ...state, find: { query: action.query, index: 0 } };
+    case 'find/step':
+      if (action.count === 0) return state;
+      return {
+        ...state,
+        find: {
+          ...state.find,
+          index: stepIndex(
+            clampPosition(state.find.index, action.count),
+            action.count,
+            action.direction,
+          ),
+        },
+      };
+    case 'find/close':
+      return { ...state, find: initialUiState.find };
     case 'quickSearch/close':
       if (state.quickSearch === null) return state;
       return { ...state, quickSearch: null };

@@ -1,8 +1,10 @@
-import MarkdownToJsx from 'markdown-to-jsx/react';
+import MarkdownToJsx, { astToJSX, parser } from 'markdown-to-jsx/react';
 import styled, { css } from 'styled-components';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { ZoomableImage } from '../ZoomableImage';
-import { highlightRule, renderRule } from './renderRules';
+import { FIND_CURRENT_ATTRIBUTE, highlightRule, renderRule } from './renderRules';
+import type { TextMatch } from '../../helpers/match';
+import { textNodes, textOffsets } from './text';
 
 const linkAndCode = css`
   a {
@@ -14,7 +16,7 @@ const linkAndCode = css`
     color: ${({ theme }) => theme.colors.bg};
   }
 
-  mark[data-find-current] {
+  mark[${FIND_CURRENT_ATTRIBUTE}] {
     background: ${({ theme }) => theme.colors.accent};
   }
 
@@ -101,7 +103,7 @@ const InlineProse = styled.span`
 `;
 
 export interface MarkdownHighlight {
-  query: string;
+  ranges: readonly TextMatch[];
   current: number | null;
 }
 
@@ -117,26 +119,23 @@ export function Markdown({
   highlight = null,
 }: MarkdownProps): React.JSX.Element {
   const Wrapper = inline ? InlineProse : Prose;
-  const ref = useRef<HTMLElement | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const current = highlight?.current ?? null;
 
   useEffect(() => {
     if (current === null) return;
-    ref.current?.querySelector('mark[data-find-current]')?.scrollIntoView({ block: 'center' });
-  }, [current, highlight?.query]);
+    ref.current
+      ?.querySelector(`mark[${FIND_CURRENT_ATTRIBUTE}]`)
+      ?.scrollIntoView({ block: 'center' });
+  }, [current, highlight?.ranges]);
 
-  const options = highlight
-    ? { ...(inline ? INLINE_OPTIONS : BLOCK_OPTIONS), renderRule: highlightRule(highlight) }
-    : inline
-      ? INLINE_OPTIONS
-      : BLOCK_OPTIONS;
-  return (
-    <Wrapper
-      ref={(el: HTMLElement | null) => {
-        ref.current = el;
-      }}
-    >
-      <MarkdownToJsx options={options}>{children}</MarkdownToJsx>
-    </Wrapper>
-  );
+  const content = useMemo(() => {
+    const options = inline ? INLINE_OPTIONS : BLOCK_OPTIONS;
+    if (!highlight) return <MarkdownToJsx options={options}>{children}</MarkdownToJsx>;
+    const ast = parser(children, options);
+    const offsets = textOffsets(textNodes(ast));
+    return astToJSX(ast, { ...options, renderRule: highlightRule(highlight, offsets) });
+  }, [children, inline, highlight]);
+
+  return <Wrapper ref={ref}>{content}</Wrapper>;
 }

@@ -36,16 +36,6 @@ const GlobalStyle = createGlobalStyle`
     line-height: ${({ theme }) => theme.font.lineHeight};
   }
 
-  ::highlight(gepard-find) {
-    background: ${({ theme }) => theme.colors.warning};
-    color: ${({ theme }) => theme.colors.bg};
-  }
-
-  ::highlight(gepard-find-current) {
-    background: ${({ theme }) => theme.colors.accent};
-    color: ${({ theme }) => theme.colors.bg};
-  }
-
   code,
   pre {
     font-family: ${({ theme }) => theme.font.mono};

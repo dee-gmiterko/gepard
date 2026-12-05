@@ -6,6 +6,7 @@ import { ErrorBoundary } from '../../src/errors/ErrorBoundary';
 import { IntlRoot } from '../../src/i18n/IntlRoot';
 import { createQueryClient } from '../../src/queries/createQueryClient';
 import { UiProvider } from '../../src/state/UiProvider';
+import { FindProvider } from '../../src/state/FindProvider';
 import { ActionHandlersProvider } from '../../src/keyboard/ActionHandlersProvider';
 import { ToastHost } from '../../src/state/ToastHost';
 import { LightboxHost } from '../../src/state/LightboxHost';
@@ -35,9 +36,11 @@ export function renderWithProviders(
         <AppThemeProvider>
           <UiProvider>
             <ActionHandlersProvider>
-              <LightboxHost />
-              <ToastHost />
-              <ErrorBoundary>{ui}</ErrorBoundary>
+              <FindProvider>
+                <LightboxHost />
+                <ToastHost />
+                <ErrorBoundary>{ui}</ErrorBoundary>
+              </FindProvider>
             </ActionHandlersProvider>
           </UiProvider>
         </AppThemeProvider>

@@ -5,14 +5,14 @@ import { useCurrentHead } from '../../../../queries/projects';
 import { useFileContent, useFileDiff } from '../../../../queries/files';
 import { Message } from '../../../../components/Message';
 import {
+  Markdown,
   markdownDiffSegments,
   markdownText,
   type MarkdownSegment,
   type MarkdownViewType,
 } from '../../../../components/markdown';
-import type { FindItem } from '../../../../helpers/findHits';
-import { FindMarkdown } from '../../../quickSearch/FindMarkdown';
-import { useRegisterFindSource, type FindSource } from '../../../quickSearch/findSource';
+import { FindItem } from '../../../../helpers/findHits';
+import { useItemHighlight, useRegisterFindSource, type FindSource } from '../../../../state/find';
 import { CodeViewer } from '../code/CodeViewer';
 import { DiffViewer } from '../diff/DiffViewer';
 
@@ -49,52 +49,68 @@ function Loading(): React.JSX.Element {
   );
 }
 
-const FILE_FIND_ID = 'markdown-file';
-
-function useMarkdownFindSource(items: FindItem[] | null): void {
-  const source = useMemo<FindSource | null>(() => (items ? { items } : null), [items]);
+function useMarkdownFindSource(items: FindItem[]): void {
+  const source = useMemo<FindSource | null>(() => (items.length > 0 ? { items } : null), [items]);
   useRegisterFindSource(source);
 }
 
 function FilePreview({ path }: { path: string }): React.JSX.Element {
   const sha = useCurrentHead() ?? '';
   const { data } = useFileContent(sha, path);
-  const items = useMemo(
-    () => (data?.kind === 'text' ? [{ id: FILE_FIND_ID, text: markdownText(data.text) }] : null),
+  const item = useMemo(
+    () => (data?.kind === 'text' ? new FindItem(markdownText(data.text)) : null),
     [data],
   );
-  useMarkdownFindSource(items);
+  useMarkdownFindSource(useMemo(() => (item ? [item] : []), [item]));
+  const highlight = useItemHighlight(item);
   if (!data) return <Loading />;
   if (data.kind !== 'text') return <CodeViewer path={path} />;
   return (
     <Page>
-      <FindMarkdown findId={FILE_FIND_ID}>{data.text}</FindMarkdown>
+      <Markdown highlight={highlight}>{data.text}</Markdown>
     </Page>
+  );
+}
+
+function SegmentBlock({
+  segment,
+  item,
+}: {
+  segment: MarkdownSegment;
+  item: FindItem;
+}): React.JSX.Element {
+  const highlight = useItemHighlight(item);
+  return (
+    <Block $kind={segment.kind}>
+      <Markdown highlight={highlight}>{segment.text}</Markdown>
+    </Block>
   );
 }
 
 function DiffPreview({ path }: { path: string }): React.JSX.Element {
   const { data } = useFileDiff(path);
   const segments = useMemo(
-    () => (data?.kind === 'text' ? markdownDiffSegments(data.rows) : []),
+    () =>
+      data?.kind === 'text'
+        ? markdownDiffSegments(data.rows).map((segment) => ({
+            segment,
+            item: new FindItem(markdownText(segment.text)),
+          }))
+        : [],
     [data],
   );
-  const items = useMemo(
-    () =>
-      data?.kind === 'text' && data.rows.length > 0
-        ? segments.map((s) => ({ id: s.key, text: markdownText(s.text) }))
-        : null,
-    [data, segments],
+  useMarkdownFindSource(
+    useMemo(
+      () => (data?.kind === 'text' && data.rows.length > 0 ? segments.map((s) => s.item) : []),
+      [data, segments],
+    ),
   );
-  useMarkdownFindSource(items);
   if (!data) return <Loading />;
   if (data.kind !== 'text' || data.rows.length === 0) return <DiffViewer path={path} />;
   return (
     <Page>
-      {segments.map((segment) => (
-        <Block key={segment.key} $kind={segment.kind}>
-          <FindMarkdown findId={segment.key}>{segment.text}</FindMarkdown>
-        </Block>
+      {segments.map(({ segment, item }) => (
+        <SegmentBlock key={segment.key} segment={segment} item={item} />
       ))}
     </Page>
   );

@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { screen, within, type BoundFunctions, type queries } from '@testing-library/react';
+import { FIND_CURRENT_ATTRIBUTE } from '../../../src/components/markdown/renderRules';
 import App from '../../../src/App';
 import { renderWithProviders } from '../../support/render';
 import { createWorld, fileThread } from '../../support/world';
@@ -11,7 +12,7 @@ beforeAll(() => {
 });
 
 function currentMarks(): string[] {
-  return [...document.querySelectorAll('mark[data-find-current]')].map(
+  return [...document.querySelectorAll(`mark[${FIND_CURRENT_ATTRIBUTE}]`)].map(
     (m) => m.closest('div')?.textContent ?? '',
   );
 }
