@@ -10,6 +10,7 @@ import {
   parseGitGraph,
   changeTypeFromLetter,
   parseCloneProgressLine,
+  parseDiffFileSections,
   parseDiffTreeStdinFiles,
   parseGitLog,
   parseNameStatus,
@@ -35,6 +36,7 @@ import {
   type ImageData,
   isGlob,
   matchesTarget,
+  onlyImportLines,
   staticPrefixOf,
   AppError,
   AuthError,
@@ -487,6 +489,24 @@ export class GitService {
       additions: nums[i].additions ?? 0,
       deletions: nums[i].deletions ?? 0,
     }));
+  }
+
+  async importOnlyFiles(projectId: string, base: string, head: string): Promise<string[]> {
+    const repoRoot = this.paths.projectRepoDir(projectId);
+    const { stdout } = await this.git.run(repoRoot, [
+      '-c',
+      'core.quotePath=off',
+      'diff',
+      '-U0',
+      '--no-color',
+      '-M',
+      '-C',
+      base,
+      head,
+    ]);
+    return parseDiffFileSections(stdout)
+      .filter((s) => onlyImportLines(s.rows))
+      .map((s) => s.path);
   }
 
   private async readBlobBuffer(repoRoot: string, ref: string): Promise<Buffer> {

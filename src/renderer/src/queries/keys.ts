@@ -24,8 +24,8 @@ export const qk = {
   project: (projectId: string) => [...qk.all, 'project', projectId] as const,
   open: (p: string) => [...qk.project(p), 'open'] as const,
   commitsAll: (p: string) => [...qk.project(p), 'commits'] as const,
-  commits: (p: string, search?: string, path?: string) =>
-    [...qk.commitsAll(p), search, path] as const,
+  commits: (p: string, search?: string, path?: string, limit?: number) =>
+    [...qk.commitsAll(p), search, path, limit] as const,
   commitGraph: (p: string, pr: number | null) => [...qk.project(p), 'commitGraph', pr] as const,
   prsAll: (p: string) => [...qk.project(p), 'prs'] as const,
   prs: (p: string, search?: string, commit?: string, path?: string) =>
@@ -49,6 +49,8 @@ export const qk = {
   file: (p: string, sha: string, path: string) => [...qk.commit(p, sha), 'file', path] as const,
   changedFiles: (p: string, base: string, head: string) =>
     [...qk.project(p), 'diff', base, head, 'files'] as const,
+  importOnlyFiles: (p: string, base: string, head: string) =>
+    [...qk.project(p), 'diff', base, head, 'importOnly'] as const,
   fileDiff: (p: string, base: string, head: string, path: string) =>
     [...qk.project(p), 'diff', base, head, 'file', path] as const,
   commitAnnotations: (p: string, sha: string) => [...qk.commit(p, sha), 'annotations'] as const,

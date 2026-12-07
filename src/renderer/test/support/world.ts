@@ -242,6 +242,7 @@ export function createWorld(options: WorldOptions = {}): World {
     'pr.merge': () => undefined,
     'pr.mergeMethods': () => ({ merge: true, squash: true, rebase: true }),
     'files.changed': () => paths.map(changedFile),
+    'files.importOnly': () => [],
     'trees.get': () => paths,
     'files.content': ({ path, sha: contentSha }) => ({
       kind: 'text',

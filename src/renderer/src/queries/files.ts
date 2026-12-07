@@ -15,7 +15,7 @@ import { qk } from './keys';
 import { matchesTarget } from '@gepard/common';
 import { buildTree, flattenLeafPaths } from '../helpers/tree';
 
-const immutable = { staleTime: Infinity, gcTime: 10 * 60 * 1000 } as const;
+export const immutable = { staleTime: Infinity, gcTime: 10 * 60 * 1000 } as const;
 
 export function useTree() {
   const projectId = useProjectId() ?? '';

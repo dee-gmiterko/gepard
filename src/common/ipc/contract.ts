@@ -177,6 +177,10 @@ export const channels = {
     input: ProjectRef.extend({ base: Sha, head: Sha, path: RepoPath }),
     output: FileDiff,
   },
+  'files.importOnly': {
+    input: ProjectRef.extend({ base: Sha, head: Sha }),
+    output: z.array(RepoPath),
+  },
   'files.content': { input: ProjectRef.extend({ sha: Sha, path: RepoPath }), output: FileContent },
   'trees.get': { input: ProjectRef.extend({ sha: Sha }), output: z.array(RepoPath) },
 

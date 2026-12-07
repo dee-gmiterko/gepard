@@ -25,6 +25,11 @@ const messages = defineMessages({
     id: 'content.massActions.moved',
     defaultMessage: 'Moved files: {count, plural, one {# other file} other {# other files}}',
   },
+  importOnly: {
+    id: 'content.massActions.importOnly',
+    defaultMessage:
+      'Import-only changes: {count, plural, one {# other file} other {# other files}}',
+  },
 });
 
 export function MassActions({
@@ -33,14 +38,17 @@ export function MassActions({
   deletedSet,
   removedSet,
   movedSet,
+  importOnlySet,
 }: {
   sameSet?: string[];
   similarSet?: string[];
   deletedSet?: string[];
   removedSet?: string[];
   movedSet?: string[];
+  importOnlySet?: string[];
 }): React.JSX.Element | null {
-  if (!sameSet && !similarSet && !deletedSet && !removedSet && !movedSet) return null;
+  if (!sameSet && !similarSet && !deletedSet && !removedSet && !movedSet && !importOnlySet)
+    return null;
   return (
     <Stack>
       {sameSet && <MassActionRow message={messages.same} paths={sameSet} />}
@@ -48,6 +56,7 @@ export function MassActions({
       {deletedSet && <MassActionRow message={messages.deleted} paths={deletedSet} />}
       {removedSet && <MassActionRow message={messages.removed} paths={removedSet} />}
       {movedSet && <MassActionRow message={messages.moved} paths={movedSet} />}
+      {importOnlySet && <MassActionRow message={messages.importOnly} paths={importOnlySet} />}
     </Stack>
   );
 }
