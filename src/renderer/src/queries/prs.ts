@@ -6,6 +6,7 @@ import {
   useQuery,
   useQueryClient,
   type UseQueryResult,
+  keepPreviousData,
 } from '@tanstack/react-query';
 import { invoke } from '../ipc/client';
 import { qk } from './keys';
@@ -50,15 +51,16 @@ export function usePrCommitList(pr: number | null, path?: string) {
   });
 }
 
-export function useCommits(search?: string) {
+export function useCommits(search?: string, limit?: number) {
   const targeting = useTargeting();
   const projectId = useProjectId() ?? '';
   const path = useTargetPath() ?? undefined;
   const usingPr = targeting.pr !== null;
   return useQuery({
-    queryKey: qk.commits(projectId, search, path),
-    queryFn: () => invoke('commits.list', { projectId, search, path }),
+    queryKey: qk.commits(projectId, search, path, limit),
+    queryFn: () => invoke('commits.list', { projectId, search, path, limit }),
     enabled: !usingPr && Boolean(projectId),
+    placeholderData: limit === undefined ? undefined : keepPreviousData,
   });
 }
 

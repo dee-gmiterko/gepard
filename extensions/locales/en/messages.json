@@ -316,6 +316,8 @@
   "errors.errorBoundary.reload": "Reload",
   "header.checkingOut": "Checking out…",
   "header.commitTarget.commitLabel": "{sha} {headline}",
+  "header.commitTarget.newerCommit": "Newer commit",
+  "header.commitTarget.olderCommit": "Older commit",
   "header.commitTarget.placeholder": "Commit…",
   "header.indexing": "Indexing…",
   "header.launching": "Opening in a new window…",

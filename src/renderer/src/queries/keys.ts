@@ -24,8 +24,8 @@ export const qk = {
   project: (projectId: string) => [...qk.all, 'project', projectId] as const,
   open: (p: string) => [...qk.project(p), 'open'] as const,
   commitsAll: (p: string) => [...qk.project(p), 'commits'] as const,
-  commits: (p: string, search?: string, path?: string) =>
-    [...qk.commitsAll(p), search, path] as const,
+  commits: (p: string, search?: string, path?: string, limit?: number) =>
+    [...qk.commitsAll(p), search, path, limit] as const,
   commitGraph: (p: string, pr: number | null) => [...qk.project(p), 'commitGraph', pr] as const,
   prsAll: (p: string) => [...qk.project(p), 'prs'] as const,
   prs: (p: string, search?: string, commit?: string, path?: string) =>
