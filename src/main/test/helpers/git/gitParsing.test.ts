@@ -9,6 +9,7 @@ import {
   parseRefDecorations,
   parseNameStatus,
   parseNumstat,
+  parseDiffFileSections,
   parseUnifiedDiff,
   parseZTokens,
   selectDiffSection,
@@ -329,5 +330,49 @@ describe('stripOriginPrefix', () => {
   it('removes a leading origin/ only', () => {
     expect(stripOriginPrefix('origin/main')).toBe('main');
     expect(stripOriginPrefix('feature/origin/x')).toBe('feature/origin/x');
+  });
+});
+
+describe('parseDiffFileSections', () => {
+  const diff = [
+    'diff --git a/a.ts b/a.ts',
+    'index 1..2 100644',
+    '--- a/a.ts',
+    '+++ b/a.ts',
+    '@@ -1,0 +2 @@',
+    "+import x from 'x';",
+    'diff --git a/old.ts b/new dir/new.ts',
+    'similarity index 90%',
+    'rename from old.ts',
+    'rename to new dir/new.ts',
+    '--- a/old.ts',
+    '+++ b/new dir/new.ts\t',
+    '@@ -3 +3 @@',
+    '-a',
+    '+b',
+    'diff --git a/gone.ts b/gone.ts',
+    'deleted file mode 100644',
+    '--- a/gone.ts',
+    '+++ /dev/null',
+    '@@ -1 +0,0 @@',
+    '-x',
+    'diff --git a/pure.ts b/moved.ts',
+    'similarity index 100%',
+    'rename from pure.ts',
+    'rename to moved.ts',
+    'diff --git a/img.png b/img.png',
+    'Binary files a/img.png and b/img.png differ',
+    '',
+  ].join('\n');
+
+  it('splits per file with rows, skipping deleted files and sections without hunks', () => {
+    const sections = parseDiffFileSections(diff);
+    expect(sections.map((s) => s.path)).toEqual(['a.ts', 'new dir/new.ts']);
+    expect(sections[0].rows.map((r) => r.kind)).toEqual(['hunk', 'add']);
+    expect(sections[1].rows.map((r) => r.kind)).toEqual(['hunk', 'delete', 'add']);
+  });
+
+  it('returns nothing for an empty diff', () => {
+    expect(parseDiffFileSections('')).toEqual([]);
   });
 });

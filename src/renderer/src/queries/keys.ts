@@ -49,6 +49,8 @@ export const qk = {
   file: (p: string, sha: string, path: string) => [...qk.commit(p, sha), 'file', path] as const,
   changedFiles: (p: string, base: string, head: string) =>
     [...qk.project(p), 'diff', base, head, 'files'] as const,
+  importOnlyFiles: (p: string, base: string, head: string) =>
+    [...qk.project(p), 'diff', base, head, 'importOnly'] as const,
   fileDiff: (p: string, base: string, head: string, path: string) =>
     [...qk.project(p), 'diff', base, head, 'file', path] as const,
   commitAnnotations: (p: string, sha: string) => [...qk.commit(p, sha), 'annotations'] as const,

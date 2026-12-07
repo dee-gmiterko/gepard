@@ -117,6 +117,7 @@
   "content.massActions.applied": "Viewed",
   "content.massActions.deleted": "Full file removals: {count, plural, one {# other file} other {# other files}}",
   "content.massActions.hideFiles": "Hide files",
+  "content.massActions.importOnly": "Import-only changes: {count, plural, one {# other file} other {# other files}}",
   "content.massActions.markAllViewed": "Mark all viewed",
   "content.massActions.moved": "Moved files: {count, plural, one {# other file} other {# other files}}",
   "content.massActions.removed": "Removals only: {count, plural, one {# other file} other {# other files}}",

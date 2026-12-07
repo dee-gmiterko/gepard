@@ -254,6 +254,19 @@ export function selectDiffSection(diffText: string, oldPath: string, newPath: st
   return nextIdx === -1 ? rest : rest.slice(0, nextIdx);
 }
 
+export function parseDiffFileSections(diffText: string): { path: string; rows: DiffRow[] }[] {
+  const sections: { path: string; rows: DiffRow[] }[] = [];
+  for (const section of diffText.split(/^diff --git /m).slice(1)) {
+    const firstHunk = section.search(/^@@ /m);
+    if (firstHunk === -1) continue;
+    const header = section.slice(0, firstHunk);
+    const target = /^\+\+\+ b\/([^\t\n]+)/m.exec(header);
+    if (!target) continue;
+    sections.push({ path: target[1], rows: parseUnifiedDiff(section.slice(firstHunk)) });
+  }
+  return sections;
+}
+
 export function stripOriginPrefix(ref: string): string {
   return ref.startsWith('origin/') ? ref.slice('origin/'.length) : ref;
 }

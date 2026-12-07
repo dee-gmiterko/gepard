@@ -30,6 +30,7 @@ export const ChannelNameList = z.enum([
   'checks.annotations',
   'files.changed',
   'files.diff',
+  'files.importOnly',
   'files.content',
   'trees.get',
   'search.run',
