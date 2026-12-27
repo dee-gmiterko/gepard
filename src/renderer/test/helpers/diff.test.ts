@@ -4,9 +4,11 @@ import {
   buildDiffDoc,
   changeLines,
   changeSignature,
+  changeSignatureForRows,
   diffRange,
   findDiffDocLine,
   fullFileDiffMarks,
+  isReplacement,
   matchesSimilar,
   similarMatcher,
   type ChangeRow,
@@ -72,6 +74,61 @@ describe('changeLines', () => {
 
   it('builds an order-sensitive signature', () => {
     expect(changeSignature(['-a', '+b'])).not.toBe(changeSignature(['+b', '-a']));
+  });
+
+  it('ignores unchanged text around replacements', () => {
+    expect(changeSignature(['-before.Foo.after', '+before.Bar.after'])).toBe('-Foo\n+Bar');
+  });
+
+  it('normalizes each hunk independently', () => {
+    const hunk: DiffRow = { kind: 'hunk', oldLine: null, newLine: null, text: '@@' };
+    const rows = (removed: string, added: string): DiffRow[] => [
+      hunk,
+      del(removed),
+      add(added),
+    ];
+    expect(changeSignatureForRows(rows('before.Foo.after', 'before.Bar.after'))).toBe(
+      changeSignatureForRows(rows('before.Baz.after', 'before.Qux.after')),
+    );
+    expect(
+      changeSignatureForRows([
+        ...rows('a.old', 'a.new'),
+        hunk,
+        del('b.old'),
+        add('b.new'),
+      ]),
+    ).not.toBe(
+      changeSignatureForRows([
+        ...rows('a.old', 'a.new'),
+        hunk,
+        del('b.old'),
+        add('c.new'),
+      ]),
+    );
+  });
+});
+
+describe('isReplacement', () => {
+  it('requires equal add and delete counts in every hunk', () => {
+    const hunk: DiffRow = { kind: 'hunk', oldLine: null, newLine: null, text: '@@' };
+    expect(
+      isReplacement([
+        hunk,
+        del('old'),
+        add('new'),
+      ]),
+    ).toBe(true);
+    expect(
+      isReplacement([
+        hunk,
+        del('old'),
+        add('one'),
+        add('two'),
+      ]),
+    ).toBe(false);
+    expect(
+      isReplacement([hunk, del('old'), add('new'), hunk, del('old'), add('new'), add('extra')]),
+    ).toBe(false);
   });
 });
 

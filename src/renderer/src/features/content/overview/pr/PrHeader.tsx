@@ -1,6 +1,6 @@
 import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 import styled from 'styled-components';
-import { ArrowLeft } from 'react-feather';
+import { ArrowLeft, ExternalLink } from 'react-feather';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { prHeadLabel, type PrOverviewDetails, type PrSummary } from '@gepard/common';
 import { Badge } from '../../../../components/Badge';
@@ -43,6 +43,10 @@ const messages = defineMessages({
   byline: {
     id: 'content.overview.pr.byline',
     defaultMessage: '{author} wants to merge {head} into {base}',
+  },
+  openOnGitHub: {
+    id: 'content.overview.pr.openOnGitHub',
+    defaultMessage: 'Open on GitHub',
   },
 });
 
@@ -135,6 +139,16 @@ export function PrHeader({
           )}
         </Identity>
         <Actions $gap={2}>
+          {pr && (
+            <Button
+              variant="secondary"
+              title={intl.formatMessage(messages.openOnGitHub)}
+              onClick={() => window.open(pr.url, '_blank', 'noopener,noreferrer')}
+            >
+              <ExternalLink size={14} />
+              <FormattedMessage {...messages.openOnGitHub} />
+            </Button>
+          )}
           {pr && details?.state === 'OPEN' && !details.isDraft && (
             <MergeButton
               pr={pr.number}

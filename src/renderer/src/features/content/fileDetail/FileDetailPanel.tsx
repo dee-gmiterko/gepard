@@ -117,7 +117,7 @@ export function FileDetailPanel(): React.JSX.Element | null {
   const setLayout = useSetLayout();
   const path = useActiveFile();
   const isChangedFile = useIsCheckedOutChangedFile(path);
-  const { sameSet, similarSet, deletedSet, removedSet, movedSet, importOnlySet } =
+  const { sameSet, similarSet, deletedSet, removedSet, movedSet, importOnlySet, replacementSet } =
     useMassActions(path);
 
   function commitWidth(value: number): void {
@@ -184,6 +184,7 @@ export function FileDetailPanel(): React.JSX.Element | null {
                   removedSet={removedSet}
                   movedSet={movedSet}
                   importOnlySet={importOnlySet}
+                  replacementSet={replacementSet}
                 />
                 <FileComments key={path} path={path} />
               </Stack>
