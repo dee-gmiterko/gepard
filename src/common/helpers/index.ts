@@ -1,4 +1,5 @@
 export * from './catalog';
+export * from './colorModulation';
 export * from './comment';
 export * from './error';
 export * from './extension';

@@ -10,6 +10,7 @@ const EMPTY_SETTINGS: SettingsFile = {
   extensions: {},
   keybindings: {},
   hiddenFiles: [],
+  colorModulation: [],
 };
 
 export type ExtensionsState = SettingsFile['extensions'];
@@ -86,6 +87,17 @@ export class SettingsStore {
     return this.update(async (settings) => {
       await writeJsonFile(this.paths.settingsJsonPath(), { ...settings, hiddenFiles });
       return hiddenFiles;
+    });
+  }
+
+  async getColorModulation(): Promise<string[]> {
+    return (await this.read()).colorModulation;
+  }
+
+  async setColorModulation(rules: string[]): Promise<string[]> {
+    return this.update(async (settings) => {
+      await writeJsonFile(this.paths.settingsJsonPath(), { ...settings, colorModulation: rules });
+      return rules;
     });
   }
 }

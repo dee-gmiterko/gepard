@@ -69,6 +69,8 @@ export const ChannelNameList = z.enum([
   'keybindings.setOverride',
   'hiddenFiles.get',
   'hiddenFiles.set',
+  'colorModulation.get',
+  'colorModulation.set',
   'contextMenu.setLabels',
   'contextMenu.setLineTarget',
   'contextMenu.showFileView',

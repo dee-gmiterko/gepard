@@ -21,6 +21,8 @@ export const qk = {
   keybindingOverrides: () => [...qk.all, 'keybindingOverrides'] as const,
   hiddenFiles: (scope: HiddenFilesScope, projectId: string) =>
     [...qk.all, 'hiddenFiles', scope, projectId] as const,
+  colorModulation: (scope: HiddenFilesScope, projectId: string) =>
+    [...qk.all, 'colorModulation', scope, projectId] as const,
   project: (projectId: string) => [...qk.all, 'project', projectId] as const,
   open: (p: string) => [...qk.project(p), 'open'] as const,
   commitsAll: (p: string) => [...qk.project(p), 'commits'] as const,

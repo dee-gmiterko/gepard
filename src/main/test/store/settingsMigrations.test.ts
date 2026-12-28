@@ -46,6 +46,7 @@ describe('store/settings migrations', () => {
     expect(await settings.getLocaleId()).toBeNull();
     expect(await settings.getEnabledMap()).toEqual({ 'ext-a': false });
     expect(await settings.getHiddenFiles()).toEqual([]);
+    expect(await settings.getColorModulation()).toEqual([]);
   });
 
   it('migrates an unversioned file without a keybindings field', async () => {
@@ -73,9 +74,17 @@ describe('store/settings migrations', () => {
       extensions: {},
       keybindings: { act: ['a', 'Gamepad:1'] },
       hiddenFiles: ['x'],
+      colorModulation: ['src/*.ts rgba(255, 0, 0, 0.2)'],
     });
     expect(await settings.getKeybindingOverrides()).toEqual({ act: ['a', 'Gamepad:1'] });
     expect(await settings.getLocaleId()).toBe('cs');
     expect(await settings.getHiddenFiles()).toEqual(['x']);
+    expect(await settings.getColorModulation()).toEqual(['src/*.ts rgba(255, 0, 0, 0.2)']);
+  });
+
+  it('persists global color modulation rules', async () => {
+    const rules = ['src/*.ts hue-rotate(90deg)'];
+    expect(await settings.setColorModulation(rules)).toEqual(rules);
+    expect(await settings.getColorModulation()).toEqual(rules);
   });
 });

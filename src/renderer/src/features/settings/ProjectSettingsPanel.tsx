@@ -7,6 +7,7 @@ import { SectionHeading } from '../../components/SectionHeading';
 import { useCommands, type Commands } from '../../keyboard/useCommands';
 import { useLayout } from '../../state/hooks';
 import { HiddenFilesPanel } from './HiddenFilesPanel';
+import { ColorModulationPanel } from './ColorModulationPanel';
 
 const messages = defineMessages({
   switchesTitle: {
@@ -89,6 +90,7 @@ export function ProjectSettingsPanel(): React.JSX.Element {
         </Columns>
       </Section>
       <HiddenFilesPanel scope="project" />
+      <ColorModulationPanel scope="project" />
     </Stack>
   );
 }

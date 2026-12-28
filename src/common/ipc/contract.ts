@@ -8,6 +8,7 @@ import {
   Project,
   PersistedLayout,
   HiddenFilePatterns,
+  ColorModulationRules,
 } from './schemas/project';
 import { CommentsRef, PrRef, ProjectRef } from './schemas/refs';
 import { CommitAnnotation } from './schemas/checks';
@@ -70,6 +71,7 @@ const HiddenFilesTarget = z.discriminatedUnion('scope', [
   z.object({ scope: z.literal('global') }),
   ProjectRef.extend({ scope: z.literal('project') }),
 ]);
+const ColorModulationTarget = HiddenFilesTarget;
 
 export const channels = {
   'app.viewer': { input: z.void(), output: Viewer.nullable() },
@@ -293,6 +295,11 @@ export const channels = {
   'hiddenFiles.set': {
     input: z.intersection(HiddenFilesTarget, z.object({ patterns: HiddenFilePatterns })),
     output: HiddenFilePatterns,
+  },
+  'colorModulation.get': { input: ColorModulationTarget, output: ColorModulationRules },
+  'colorModulation.set': {
+    input: z.intersection(ColorModulationTarget, z.object({ rules: ColorModulationRules })),
+    output: ColorModulationRules,
   },
 
   'contextMenu.setLabels': { input: ContextMenuLabels, output: z.void() },

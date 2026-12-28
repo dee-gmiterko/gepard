@@ -11,6 +11,9 @@ export const ProjectId = z
 export const HiddenFilePatterns = z.array(z.string().max(500)).max(200);
 export type HiddenFilePatterns = z.infer<typeof HiddenFilePatterns>;
 
+export const ColorModulationRules = z.array(z.string().max(500)).max(200);
+export type ColorModulationRules = z.infer<typeof ColorModulationRules>;
+
 export const ClonePhase = z.enum([
   'counting',
   'compressing',

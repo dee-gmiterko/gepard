@@ -7,6 +7,7 @@ const SettingsV1 = z.object({
   extensions: z.record(z.string(), z.boolean()),
   keybindings: z.record(z.string(), z.string()).default({}),
   hiddenFiles: z.array(z.string()).default([]),
+  colorModulation: z.array(z.string()).default([]),
 });
 
 const SettingsV2 = SettingsV1.omit({ keybindings: true }).extend({

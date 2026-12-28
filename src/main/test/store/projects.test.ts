@@ -101,6 +101,16 @@ describe('store/projects', () => {
       expect(await projects.getHiddenFiles(b.id)).toEqual([]);
     });
 
+    it('round-trips color modulation rules per project', async () => {
+      const a = await projects.addProject('https://github.com/o/a');
+      const b = await projects.addProject('https://github.com/o/b');
+      const rules = ['src/*.ts rgba(0, 0, 255, 0.2)'];
+      expect(await projects.getColorModulation(a.id)).toEqual([]);
+      await projects.setColorModulation(a.id, rules);
+      expect(await projects.getColorModulation(a.id)).toEqual(rules);
+      expect(await projects.getColorModulation(b.id)).toEqual([]);
+    });
+
     it('rejects writes to an unknown project', async () => {
       await expect(
         projects.setLastTargeting('o__nope', { pr: 1, commit: null, path: null }),
