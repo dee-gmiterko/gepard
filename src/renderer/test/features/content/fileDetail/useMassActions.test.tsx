@@ -47,7 +47,7 @@ describe('useMassActions', () => {
     const client = new QueryClient();
     const wrapper = ({ children }: { children: ReactNode }): React.JSX.Element => (
       <QueryClientProvider client={client}>
-        <UiStoreContext.Provider value={handle}>{children}</UiStoreContext.Provider>
+        <UiStoreContext value={handle}>{children}</UiStoreContext>
       </QueryClientProvider>
     );
     const { result, rerender } = renderHook(({ path }: { path: string }) => useMassActions(path), {
@@ -59,7 +59,7 @@ describe('useMassActions', () => {
     expect(calls).toBe(1);
 
     rerender({ path: 'b.ts' });
-    act(() => handle.dispatch({ type: 'target/path', path: 'c.ts' }));
+    act(() => handle.dispatch({ type: 'target/path', path: ['c.ts'] }));
     rerender({ path: 'c.ts' });
     await waitFor(() => expect(result.current.movedSet).toEqual(['c.ts', 'a.ts', 'b.ts']));
     expect(group.mock.calls.filter(([files]) => files.length > 0)).toHaveLength(1);

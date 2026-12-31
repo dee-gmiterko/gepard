@@ -33,7 +33,7 @@ function setup(): {
   const client = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }): React.JSX.Element => (
     <QueryClientProvider client={client}>
-      <UiStoreContext.Provider value={handle}>{children}</UiStoreContext.Provider>
+      <UiStoreContext value={handle}>{children}</UiStoreContext>
     </QueryClientProvider>
   );
   return { handle, wrapper, calls };
@@ -49,8 +49,8 @@ describe('useImportOnlyFiles', () => {
     expect(calls).toEqual([HEAD]);
 
     rerender();
-    act(() => handle.dispatch({ type: 'target/path', path: 'c.ts' }));
-    act(() => handle.dispatch({ type: 'target/path', path: 'a.ts' }));
+    act(() => handle.dispatch({ type: 'target/path', path: ['c.ts'] }));
+    act(() => handle.dispatch({ type: 'target/path', path: ['a.ts'] }));
     rerender();
     expect(result.current).toBe(first);
     expect(calls).toEqual([HEAD]);

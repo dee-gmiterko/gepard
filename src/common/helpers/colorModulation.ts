@@ -72,9 +72,7 @@ export function compileColorModulationRules(
         backgrounds: effects.flatMap((effect) =>
           effect && 'background' in effect ? [effect.background] : [],
         ),
-        filters: effects.flatMap((effect) =>
-          effect && 'filter' in effect ? [effect.filter] : [],
-        ),
+        filters: effects.flatMap((effect) => (effect && 'filter' in effect ? [effect.filter] : [])),
       });
     } catch {
       continue;

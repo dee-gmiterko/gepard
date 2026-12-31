@@ -62,6 +62,8 @@ export const ChannelNameList = z.enum([
   'theme.getTemplateId',
   'theme.setTemplateId',
   'themes.list',
+  'appearance.get',
+  'appearance.set',
   'locale.getLocaleId',
   'locale.setLocaleId',
   'locales.list',

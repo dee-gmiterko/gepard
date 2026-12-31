@@ -205,7 +205,7 @@ export function createWorld(options: WorldOptions = {}): World {
         cloned: true,
       },
       head: HEAD,
-      targeting: { pr: null, commit: null, path: null, ...options.targeting },
+      targeting: { pr: null, commit: null, path: [], ...options.targeting },
       layout: { ...defaultLayout, ...options.layout },
     }),
     'app.viewer': () => null,

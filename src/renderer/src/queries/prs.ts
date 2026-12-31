@@ -28,7 +28,8 @@ import type {
 export function usePrList(search?: string) {
   const projectId = useProjectId() ?? '';
   const commit = useTargetCommit() ?? undefined;
-  const path = useTargetPath() ?? undefined;
+  const paths = useTargetPath();
+  const path = paths.length > 0 ? paths : undefined;
   return useQuery({
     queryKey: qk.prs(projectId, search, commit, path),
     queryFn: () => invoke('pr.list', { projectId, search, commit, path }),
@@ -39,10 +40,11 @@ export function usePrList(search?: string) {
 const GRAPH_PAGE_SIZE = 100;
 
 export function usePrCommits() {
-  return usePrCommitList(useTargetPr(), useTargetPath() ?? undefined);
+  const paths = useTargetPath();
+  return usePrCommitList(useTargetPr(), paths.length > 0 ? paths : undefined);
 }
 
-export function usePrCommitList(pr: number | null, path?: string) {
+export function usePrCommitList(pr: number | null, path?: string | string[]) {
   const projectId = useProjectId() ?? '';
   return useQuery({
     queryKey: qk.prCommits(projectId, pr ?? NaN, path),
@@ -54,7 +56,8 @@ export function usePrCommitList(pr: number | null, path?: string) {
 export function useCommits(search?: string, limit?: number) {
   const targeting = useTargeting();
   const projectId = useProjectId() ?? '';
-  const path = useTargetPath() ?? undefined;
+  const paths = useTargetPath();
+  const path = paths.length > 0 ? paths : undefined;
   const usingPr = targeting.pr !== null;
   return useQuery({
     queryKey: qk.commits(projectId, search, path, limit),

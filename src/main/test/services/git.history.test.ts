@@ -105,6 +105,14 @@ describe('GitService.listCommits (integration)', () => {
     it('a glob matching nothing returns no commits', async () => {
       expect(await svc.listCommits(projectId, { path: 'src/*.py' })).toEqual([]);
     });
+
+    it('matches commits touching either target pattern', async () => {
+      expect(oidsOf(await svc.listCommits(projectId, { path: ['src/*.ts', 'other.md'] }))).toEqual([
+        oids.second,
+        oids.unrelated,
+        oids.root,
+      ]);
+    });
   });
 });
 

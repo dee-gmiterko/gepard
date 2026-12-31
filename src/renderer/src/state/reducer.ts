@@ -39,7 +39,7 @@ export interface HeaderStatus {
 export interface Targeting {
   pr: number | null;
   commit: string | null;
-  path: string | null;
+  path: string[];
 }
 
 export interface Layout {
@@ -108,7 +108,7 @@ export interface UiState {
 
 export const initialUiState: UiState = {
   projectId: null,
-  targeting: { pr: null, commit: null, path: null },
+  targeting: { pr: null, commit: null, path: [] },
   layout: defaultLayout,
   sidePanelTab: 'files',
   sidePanelFocusRequest: 0,
@@ -136,7 +136,7 @@ export type UiAction =
   | { type: 'project/close' }
   | { type: 'target/pr'; pr: number | null }
   | { type: 'target/commit'; sha: string | null }
-  | { type: 'target/path'; path: string | null }
+  | { type: 'target/path'; path: string[] }
   | {
       type: 'target/checkoutHeadResult';
       checkoutHead: { base: string; head: string } | null;
@@ -202,7 +202,11 @@ export function uiReducer(state: UiState, action: UiAction): UiState {
         settingsOpen: state.settingsOpen,
       };
       const { pr, commit, path } = action.targeting;
-      return withTarget(opened, action.targeting, pr !== null || commit !== null || path !== null);
+      return withTarget(
+        opened,
+        action.targeting,
+        pr !== null || commit !== null || path.length > 0,
+      );
     }
     case 'project/close':
       return {
@@ -228,8 +232,12 @@ export function uiReducer(state: UiState, action: UiAction): UiState {
         checkoutHead: null,
       };
     case 'target/path':
-      if (state.targeting.path === action.path) return state;
-      return withTarget(state, { ...state.targeting, path: action.path }, action.path !== null);
+      if (
+        state.targeting.path.length === action.path.length &&
+        state.targeting.path.every((path, index) => path === action.path[index])
+      )
+        return state;
+      return withTarget(state, { ...state.targeting, path: action.path }, action.path.length > 0);
     case 'target/checkoutHeadResult':
       if (
         action.for &&

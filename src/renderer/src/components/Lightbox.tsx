@@ -165,6 +165,7 @@ export function Lightbox({
             <div
               role="img"
               aria-label={content.label}
+              // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
               dangerouslySetInnerHTML={{ __html: content.svg }}
             />
           )}

@@ -50,7 +50,7 @@ import {
   ExtensionInstallSource,
 } from './schemas/extensions';
 import { GrammarModule } from './schemas/grammar';
-import { SystemPreference, ThemeTemplateData } from './schemas/theme';
+import { AppearanceSettings, SystemPreference, ThemeTemplateData } from './schemas/theme';
 import { LocaleData } from './schemas/locale';
 import {
   ContextMenuLabels,
@@ -109,12 +109,15 @@ export const channels = {
     input: ProjectRef.extend({
       search: z.string().optional(),
       commit: Sha.optional(),
-      path: RepoPath.optional(),
+      path: z.union([RepoPath, z.array(RepoPath)]).optional(),
     }),
     output: z.array(PrListItem),
   },
   'pr.view': { input: PrRef, output: PrSummary },
-  'pr.commits': { input: PrRef.extend({ path: RepoPath.optional() }), output: z.array(Commit) },
+  'pr.commits': {
+    input: PrRef.extend({ path: z.union([RepoPath, z.array(RepoPath)]).optional() }),
+    output: z.array(Commit),
+  },
   'pr.checkout': { input: ProjectRef.extend({ target: TargetRef }), output: CheckoutResult },
   'pr.branches': {
     input: ProjectRef,
@@ -145,7 +148,7 @@ export const channels = {
   'commits.list': {
     input: ProjectRef.extend({
       search: z.string().optional(),
-      path: RepoPath.optional(),
+      path: z.union([RepoPath, z.array(RepoPath)]).optional(),
       limit: z.int().positive().optional(),
     }),
     output: z.array(Commit),
@@ -277,6 +280,8 @@ export const channels = {
     output: z.string().nullable(),
   },
   'themes.list': { input: z.void(), output: z.array(ThemeTemplateData) },
+  'appearance.get': { input: z.void(), output: AppearanceSettings },
+  'appearance.set': { input: AppearanceSettings.partial(), output: AppearanceSettings },
 
   'locale.getLocaleId': { input: z.void(), output: z.string().nullable() },
   'locale.setLocaleId': {

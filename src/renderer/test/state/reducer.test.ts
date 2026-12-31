@@ -35,15 +35,15 @@ describe('side panel tab', () => {
 
 describe('targeting behaviors', () => {
   it('changing the PR clears the commit and switches the side panel to targeted', () => {
-    const withCommit = state({ targeting: { pr: null, commit: 'deadbeef', path: null } });
+    const withCommit = state({ targeting: { pr: null, commit: 'deadbeef', path: [] } });
     const next = uiReducer(withCommit, { type: 'target/pr', pr: 7 });
-    expect(next.targeting).toEqual({ pr: 7, commit: null, path: null });
+    expect(next.targeting).toEqual({ pr: 7, commit: null, path: [] });
     expect(next.sidePanelTab).toBe('targeted');
   });
 
   it('clearing the PR (pr: null) does not force the side panel to targeted', () => {
     const withPr = state({
-      targeting: { pr: 7, commit: null, path: null },
+      targeting: { pr: 7, commit: null, path: [] },
       sidePanelTab: 'search',
     });
     const next = uiReducer(withPr, { type: 'target/pr', pr: null });
@@ -54,17 +54,17 @@ describe('targeting behaviors', () => {
   it('setting a commit or a path target also switches to the targeted panel', () => {
     const s = state({ sidePanelTab: 'files' });
     expect(uiReducer(s, { type: 'target/commit', sha: 'abc123' }).sidePanelTab).toBe('targeted');
-    expect(uiReducer(s, { type: 'target/path', path: 'src' }).sidePanelTab).toBe('targeted');
+    expect(uiReducer(s, { type: 'target/path', path: ['src'] }).sidePanelTab).toBe('targeted');
   });
 
   it('is a no-op (same reference) when the target does not actually change', () => {
-    const s = state({ targeting: { pr: 7, commit: null, path: null } });
+    const s = state({ targeting: { pr: 7, commit: null, path: [] } });
     expect(uiReducer(s, { type: 'target/pr', pr: 7 })).toBe(s);
   });
 });
 
 describe('opening the first file of a review', () => {
-  const targeting = { pr: 7, commit: null, path: null };
+  const targeting = { pr: 7, commit: null, path: [] };
 
   it('opens the file when the review is still showing', () => {
     const s = state({ targeting, mainTab: 'files' });
@@ -83,10 +83,10 @@ describe('opening the first file of a review', () => {
 
   it('forgets the previous checkoutHead when the PR or commit changes, but not the path', () => {
     const checkoutHead = { base: 'b', head: 'h' };
-    const s = state({ targeting: { pr: 1, commit: null, path: null }, checkoutHead });
+    const s = state({ targeting: { pr: 1, commit: null, path: [] }, checkoutHead });
     expect(uiReducer(s, { type: 'target/pr', pr: 2 }).checkoutHead).toBeNull();
     expect(uiReducer(s, { type: 'target/commit', sha: 'abc' }).checkoutHead).toBeNull();
-    expect(uiReducer(s, { type: 'target/path', path: 'src' }).checkoutHead).toBe(checkoutHead);
+    expect(uiReducer(s, { type: 'target/path', path: ['src'] }).checkoutHead).toBe(checkoutHead);
   });
 });
 
@@ -96,7 +96,7 @@ describe('overview tab', () => {
   });
 
   it('stays on the comments tab when the PR is cleared, to show the unassigned comments', () => {
-    const s = state({ mainTab: 'comments', targeting: { pr: 7, commit: null, path: null } });
+    const s = state({ mainTab: 'comments', targeting: { pr: 7, commit: null, path: [] } });
     expect(uiReducer(s, { type: 'target/pr', pr: null }).mainTab).toBe('comments');
   });
 
@@ -110,7 +110,7 @@ describe('overview tab', () => {
 
 describe('overview PR', () => {
   it('is independent of the targeted PR', () => {
-    const s = state({ targeting: { pr: 3, commit: null, path: null }, overviewPr: 3 });
+    const s = state({ targeting: { pr: 3, commit: null, path: [] }, overviewPr: 3 });
     const next = uiReducer(s, { type: 'overview/pr', pr: 9 });
     expect(next.overviewPr).toBe(9);
     expect(next.targeting.pr).toBe(3);
@@ -132,7 +132,7 @@ describe('overview PR', () => {
     const next = uiReducer(state({ projectId: 'proj-a' }), {
       type: 'project/open',
       projectId: 'proj-b',
-      targeting: { pr: 7, commit: null, path: null },
+      targeting: { pr: 7, commit: null, path: [] },
       layout: initialUiState.layout,
     });
     expect(next.overviewPr).toBe(7);
@@ -149,7 +149,7 @@ describe('opening a project', () => {
     const next = uiReducer(s, {
       type: 'project/open',
       projectId: 'proj-b',
-      targeting: { pr: null, commit: null, path: null },
+      targeting: { pr: null, commit: null, path: [] },
       layout: initialUiState.layout,
     });
     expect(next).toEqual({ ...initialUiState, projectId: 'proj-b' });
@@ -160,10 +160,10 @@ describe('opening a project', () => {
     const next = uiReducer(s, {
       type: 'project/open',
       projectId: 'proj-b',
-      targeting: { pr: 7, commit: 'deadbeef', path: 'src' },
+      targeting: { pr: 7, commit: 'deadbeef', path: ['src'] },
       layout: initialUiState.layout,
     });
-    expect(next.targeting).toEqual({ pr: 7, commit: 'deadbeef', path: 'src' });
+    expect(next.targeting).toEqual({ pr: 7, commit: 'deadbeef', path: ['src'] });
     expect(next.sidePanelTab).toBe('targeted');
     expect(next.pinnedFiles).toEqual([]);
   });
@@ -173,7 +173,7 @@ describe('opening a project', () => {
     const next = uiReducer(s, {
       type: 'project/open',
       projectId: 'proj-b',
-      targeting: { pr: null, commit: null, path: null },
+      targeting: { pr: null, commit: null, path: [] },
       layout: initialUiState.layout,
     });
     expect(next.sidePanelTab).toBe('files');
@@ -306,7 +306,7 @@ describe('layout', () => {
     const next = uiReducer(state({ projectId: 'proj-a' }), {
       type: 'project/open',
       projectId: 'proj-b',
-      targeting: { pr: null, commit: null, path: null },
+      targeting: { pr: null, commit: null, path: [] },
       layout: { ...initialUiState.layout, hideViewedFiles: true },
     });
     expect(next.layout.hideViewedFiles).toBe(true);
@@ -334,7 +334,7 @@ describe('toast slice', () => {
       uiReducer(withToast, {
         type: 'project/open',
         projectId: 'q',
-        targeting: { pr: null, commit: null, path: null },
+        targeting: { pr: null, commit: null, path: [] },
         layout: initialUiState.layout,
       }).toasts,
     ).toEqual([toast('1')]);
@@ -355,7 +355,7 @@ describe('settings overlay', () => {
       uiReducer(withSettings, {
         type: 'project/open',
         projectId: 'q',
-        targeting: { pr: null, commit: null, path: null },
+        targeting: { pr: null, commit: null, path: [] },
         layout: initialUiState.layout,
       }).settingsOpen,
     ).toBe(true);

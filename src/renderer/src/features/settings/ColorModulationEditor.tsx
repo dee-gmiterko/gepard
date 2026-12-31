@@ -11,7 +11,7 @@ const messages = defineMessages({
   hint: {
     id: 'settings.colorModulation.hint',
     defaultMessage:
-      'One glob rule per line: <path> <effect>… Effects use rgba() or CSS filter functions.',
+      'One glob rule per line: path followed by effects. Effects use rgba() or CSS filter functions.',
   },
   placeholder: {
     id: 'settings.colorModulation.placeholder',

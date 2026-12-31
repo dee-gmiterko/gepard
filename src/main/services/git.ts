@@ -35,7 +35,7 @@ import {
   type GraphPage,
   type ImageData,
   isGlob,
-  matchesTarget,
+  isTargeted,
   onlyImportLines,
   staticPrefixOf,
   AppError,
@@ -376,14 +376,16 @@ export class GitService {
 
   async listCommits(
     projectId: string,
-    opts: { search?: string; path?: string; limit?: number } = {},
+    opts: { search?: string; path?: string | string[]; limit?: number } = {},
   ): Promise<Commit[]> {
     const repoRoot = this.paths.projectRepoDir(projectId);
     const limit = opts.limit ?? DEFAULT_LOG_LIMIT;
-    const globPath = opts.path !== undefined && isGlob(opts.path) ? opts.path : undefined;
-    const glob = globPath !== undefined;
+    const targets = typeof opts.path === 'string' ? [opts.path] : (opts.path ?? []);
+    const single = targets.length === 1 ? targets[0] : undefined;
+    const glob = single !== undefined && isGlob(single);
+    const needsFileFilter = targets.length > 1 || glob;
     const rev = (await this.hasRef(repoRoot, DEFAULT_BRANCH_REF)) ? DEFAULT_BRANCH_REF : 'HEAD';
-    const pathspec = opts.path ? (glob ? staticPrefixOf(opts.path) : opts.path) : '';
+    const pathspec = single ? (glob ? staticPrefixOf(single) : single) : '';
 
     const runLog = async (count: number): Promise<Commit[]> => {
       const args = [
@@ -400,7 +402,7 @@ export class GitService {
       return parseGitLog(stdout);
     };
 
-    if (globPath === undefined) return runLog(limit);
+    if (!needsFileFilter) return runLog(limit);
 
     let fetchCount = Math.min(Math.max(limit * GLOB_OVERFETCH_FACTOR, limit), GLOB_OVERFETCH_MAX);
     for (;;) {
@@ -410,7 +412,7 @@ export class GitService {
         commits.map((c) => c.oid),
       );
       const matched = commits.filter((c) =>
-        (filesByOid.get(c.oid) ?? []).some((f) => matchesTarget(f, globPath)),
+        (filesByOid.get(c.oid) ?? []).some((f) => isTargeted(f, targets)),
       );
       const historyExhausted = commits.length < fetchCount;
       if (matched.length >= limit || historyExhausted || fetchCount >= GLOB_OVERFETCH_MAX) {
@@ -461,12 +463,17 @@ export class GitService {
     return parseDiffTreeStdinFiles(stdout, oids);
   }
 
-  async commitsTouchingPath(projectId: string, oids: string[], path: string): Promise<Set<string>> {
+  async commitsTouchingPath(
+    projectId: string,
+    oids: string[],
+    path: string | readonly string[],
+  ): Promise<Set<string>> {
     if (oids.length === 0) return new Set();
+    const targets = typeof path === 'string' ? [path] : path;
     const filesByOid = await this.filesTouchedByCommits(projectId, oids);
     const result = new Set<string>();
     for (const [oid, files] of filesByOid) {
-      if (files.some((f) => matchesTarget(f, path))) result.add(oid);
+      if (files.some((f) => isTargeted(f, targets))) result.add(oid);
     }
     return result;
   }

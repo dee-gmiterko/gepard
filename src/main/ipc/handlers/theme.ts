@@ -8,10 +8,19 @@ export class ThemeHandlers {
     private readonly extensions: ExtensionsService,
   ) {}
 
-  toHandlerMap(): Pick<HandlerMap, 'theme.getTemplateId' | 'theme.setTemplateId' | 'themes.list'> {
+  toHandlerMap(): Pick<
+    HandlerMap,
+    | 'theme.getTemplateId'
+    | 'theme.setTemplateId'
+    | 'themes.list'
+    | 'appearance.get'
+    | 'appearance.set'
+  > {
     return {
       'theme.getTemplateId': () => this.settings.getTemplateId(),
       'theme.setTemplateId': ({ templateId }) => this.settings.setTemplateId(templateId),
+      'appearance.get': () => this.settings.getAppearance(),
+      'appearance.set': (patch) => this.settings.setAppearance(patch),
       'themes.list': async () =>
         (await this.extensions.enabledThemeTemplates()).map(
           ({ id, name, mode, contrast, shadow, colors, syntax }) => ({

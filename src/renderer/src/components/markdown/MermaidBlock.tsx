@@ -114,6 +114,7 @@ export function MermaidBlock({ source }: { source: string }): React.JSX.Element 
   if (svg !== undefined) {
     return (
       <Diagram
+        // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
         dangerouslySetInnerHTML={{ __html: svg }}
         onClick={() =>
           dispatch({

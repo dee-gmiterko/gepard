@@ -56,11 +56,11 @@ export function useOverviewActions(): OverviewActions {
       dispatch({ type: 'file/open', path });
     },
     openFolder: (path) => {
-      focusOverviewPr({ path });
+      focusOverviewPr({ path: [path] });
       dispatch({ type: 'mainTab/set', tab: 'files' });
     },
     openExtension: (extension) => {
-      focusOverviewPr({ path: `**/*${extension}` });
+      focusOverviewPr({ path: [`**/*${extension}`] });
       dispatch({ type: 'mainTab/set', tab: 'files' });
     },
     openCommit: (sha) => {

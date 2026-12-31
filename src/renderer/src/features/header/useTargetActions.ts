@@ -6,7 +6,7 @@ import type { UiAction, Targeting } from '../../state/reducer';
 export interface TargetActions {
   setPr: (pr: number | null) => void;
   setCommit: (sha: string | null) => void;
-  setPath: (path: string | null) => void;
+  setPath: (path: string[]) => void;
 }
 
 export function useTargetActions(): TargetActions {

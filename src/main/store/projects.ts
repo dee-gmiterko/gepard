@@ -21,7 +21,7 @@ const ProjectFile = Project.omit({ cloned: true }).extend({
 });
 type ProjectFile = z.infer<typeof ProjectFile>;
 
-const NO_TARGETING: PersistedTargeting = { pr: null, commit: null, path: null };
+const NO_TARGETING: PersistedTargeting = { pr: null, commit: null, path: [] };
 const DEFAULT_LAYOUT: PersistedLayout = PersistedLayout.parse({});
 
 function toProject(file: ProjectFile, cloned: boolean): Project {

@@ -25,7 +25,7 @@ describe('sync results', () => {
     const handle = createUiStore({
       ...initialUiState,
       projectId: 'p1',
-      targeting: { pr, commit: null, path: null },
+      targeting: { pr, commit: null, path: [] },
     });
     const sync = renderWith(handle, () => useSync());
     return {

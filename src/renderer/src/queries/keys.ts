@@ -15,6 +15,7 @@ export const qk = {
   connectivity: () => [...qk.all, 'connectivity'] as const,
   systemPreference: () => [...qk.all, 'systemPreference'] as const,
   themeTemplate: () => [...qk.all, 'themeTemplate'] as const,
+  appearance: () => [...qk.all, 'appearance'] as const,
   themes: () => [...qk.all, 'themes'] as const,
   locales: () => [...qk.all, 'locales'] as const,
   localeId: () => [...qk.all, 'localeId'] as const,
@@ -26,11 +27,11 @@ export const qk = {
   project: (projectId: string) => [...qk.all, 'project', projectId] as const,
   open: (p: string) => [...qk.project(p), 'open'] as const,
   commitsAll: (p: string) => [...qk.project(p), 'commits'] as const,
-  commits: (p: string, search?: string, path?: string, limit?: number) =>
+  commits: (p: string, search?: string, path?: string | string[], limit?: number) =>
     [...qk.commitsAll(p), search, path, limit] as const,
   commitGraph: (p: string, pr: number | null) => [...qk.project(p), 'commitGraph', pr] as const,
   prsAll: (p: string) => [...qk.project(p), 'prs'] as const,
-  prs: (p: string, search?: string, commit?: string, path?: string) =>
+  prs: (p: string, search?: string, commit?: string, path?: string | string[]) =>
     [...qk.prsAll(p), search, commit, path] as const,
   projectOverview: (p: string) => [...qk.project(p), 'overview'] as const,
   prOverview: (p: string, pr: number) => [...qk.pr(p, pr), 'overview'] as const,
@@ -41,7 +42,8 @@ export const qk = {
   branches: (p: string) => [...qk.project(p), 'branches'] as const,
   pr: (p: string, pr: number) => [...qk.project(p), 'pr', pr] as const,
   prSummary: (p: string, pr: number) => [...qk.pr(p, pr), 'summary'] as const,
-  prCommits: (p: string, pr: number, path?: string) => [...qk.pr(p, pr), 'commits', path] as const,
+  prCommits: (p: string, pr: number, path?: string | string[]) =>
+    [...qk.pr(p, pr), 'commits', path] as const,
   comments: (p: string, pr: number) => [...qk.pr(p, pr), 'comments'] as const,
   unassignedComments: (p: string) => [...qk.project(p), 'unassignedComments'] as const,
   viewed: (p: string, pr: number) => [...qk.pr(p, pr), 'viewed'] as const,

@@ -1,5 +1,6 @@
 import type { Paths } from '../main/paths';
 import type { FileLockService } from '../services/fileLock';
+import { DEFAULT_APPEARANCE, type AppearanceSettings } from '@gepard/common';
 import { CURRENT_SETTINGS_VERSION, SettingsFile } from './settingsMigrations';
 import { readJsonFile, writeJsonFile } from '../helpers/jsonFile';
 
@@ -11,6 +12,7 @@ const EMPTY_SETTINGS: SettingsFile = {
   keybindings: {},
   hiddenFiles: [],
   colorModulation: [],
+  appearance: DEFAULT_APPEARANCE,
 };
 
 export type ExtensionsState = SettingsFile['extensions'];
@@ -40,6 +42,18 @@ export class SettingsStore {
     return this.update(async (settings) => {
       await writeJsonFile(this.paths.settingsJsonPath(), { ...settings, theme: { templateId } });
       return templateId;
+    });
+  }
+
+  async getAppearance(): Promise<AppearanceSettings> {
+    return (await this.read()).appearance;
+  }
+
+  async setAppearance(patch: Partial<AppearanceSettings>): Promise<AppearanceSettings> {
+    return this.update(async (settings) => {
+      const appearance = { ...settings.appearance, ...patch };
+      await writeJsonFile(this.paths.settingsJsonPath(), { ...settings, appearance });
+      return appearance;
     });
   }
 
