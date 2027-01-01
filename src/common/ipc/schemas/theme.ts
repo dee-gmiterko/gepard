@@ -56,6 +56,13 @@ export const SystemPreference = z.object({
 });
 export type SystemPreference = z.infer<typeof SystemPreference>;
 
+export const AppearanceSettings = z.object({
+  fontSize: z.number().min(0.75).max(1.5),
+  uiScale: z.number().min(0.75).max(1.5),
+});
+export type AppearanceSettings = z.infer<typeof AppearanceSettings>;
+export const DEFAULT_APPEARANCE: AppearanceSettings = { fontSize: 1, uiScale: 1 };
+
 export const ThemeTemplateData = z.object({
   id: z.string().min(1),
   name: z.string().min(1),

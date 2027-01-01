@@ -97,11 +97,11 @@ export function TargetedBrowser(): React.JSX.Element {
 
   const isLoading = diffMode
     ? changedLoading
-    : !hasCheckoutTarget && path
+    : !hasCheckoutTarget && path.length > 0
       ? fullTree.isLoading
       : false;
 
-  if (!hasCheckoutTarget && !path)
+  if (!hasCheckoutTarget && path.length === 0)
     return (
       <Message>
         <FormattedMessage {...messages.noTarget} />
@@ -121,10 +121,10 @@ export function TargetedBrowser(): React.JSX.Element {
     );
   if (targetedFiles.length === 0) {
     const emptyMessage = diffMode
-      ? path
+      ? path.length > 0
         ? messages.emptyChangedForPath
         : messages.emptyChanged
-      : path
+      : path.length > 0
         ? messages.emptyAllForPath
         : messages.emptyAll;
     return (

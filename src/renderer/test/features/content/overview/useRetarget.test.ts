@@ -20,28 +20,28 @@ function startFrom(targeting: UiState['targeting']): {
 }
 
 describe('overview retargeting', () => {
-  const full = { pr: 7, commit: 'c'.repeat(40), path: 'src/a.ts' };
+  const full = { pr: 7, commit: 'c'.repeat(40), path: ['src/a.ts'] };
 
   it('keeps the commit when the PR is unchanged and persists the full targeting once', async () => {
     const { retarget, persisted, current } = startFrom(full);
-    retarget({ ...full, path: 'src/b.ts' });
+    retarget({ ...full, path: ['src/b.ts'] });
     await flush();
-    expect(current().targeting).toEqual({ ...full, path: 'src/b.ts' });
+    expect(current().targeting).toEqual({ ...full, path: ['src/b.ts'] });
     expect(persisted()).toEqual([current().targeting]);
   });
 
   it('applies another PR with its commit and path together', async () => {
     const { retarget, persisted, current } = startFrom(full);
-    retarget({ pr: 8, commit: 'e'.repeat(40), path: null });
+    retarget({ pr: 8, commit: 'e'.repeat(40), path: [] });
     await flush();
-    expect(current().targeting).toEqual({ pr: 8, commit: 'e'.repeat(40), path: null });
+    expect(current().targeting).toEqual({ pr: 8, commit: 'e'.repeat(40), path: [] });
     expect(persisted()).toEqual([current().targeting]);
   });
 
   it('clears the old commit when switching to another PR without one', async () => {
     const { retarget, current } = startFrom(full);
-    retarget({ pr: 8, commit: null, path: 'src/a.ts' });
+    retarget({ pr: 8, commit: null, path: ['src/a.ts'] });
     await flush();
-    expect(current().targeting).toEqual({ pr: 8, commit: null, path: 'src/a.ts' });
+    expect(current().targeting).toEqual({ pr: 8, commit: null, path: ['src/a.ts'] });
   });
 });

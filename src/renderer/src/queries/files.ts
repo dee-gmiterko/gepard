@@ -12,10 +12,10 @@ import { useCurrentHead } from './projects';
 import { useViewed } from './comments';
 import { diffRange } from '../helpers/diff';
 import { qk } from './keys';
-import { matchesTarget } from '@gepard/common';
+import { isTargeted } from '@gepard/common';
 import { buildTree, flattenLeafPaths } from '../helpers/tree';
 
-const immutable = { staleTime: Infinity, gcTime: 10 * 60 * 1000 } as const;
+export const immutable = { staleTime: Infinity, gcTime: 10 * 60 * 1000 } as const;
 
 export function useTree() {
   const projectId = useProjectId() ?? '';
@@ -82,12 +82,16 @@ export function useTargetedFiles(): string[] {
   const tree = useTree();
 
   return useMemo(() => {
-    const paths = diffMode ? (changed ?? []).map((f) => f.path) : path ? (tree.data ?? []) : [];
+    const paths = diffMode
+      ? (changed ?? []).map((f) => f.path)
+      : path.length > 0
+        ? (tree.data ?? [])
+        : [];
     return targetedFilePaths(paths, path);
   }, [diffMode, changed, path, tree.data]);
 }
 
-export function targetedFilePaths(paths: readonly string[], path: string | null): string[] {
-  const scoped = path ? paths.filter((p) => matchesTarget(p, path)) : paths;
+export function targetedFilePaths(paths: readonly string[], path: readonly string[]): string[] {
+  const scoped = path.length > 0 ? paths.filter((p) => isTargeted(p, path)) : paths;
   return flattenLeafPaths(buildTree(scoped));
 }

@@ -54,4 +54,39 @@ describe('commit target', () => {
     await settle();
     expect(input).toHaveValue('2222222 Fix flaky timeout');
   });
+
+  describe('stepping', () => {
+    function renderStepping(): Rendered {
+      const world = createWorld({ commits: [recent, older] });
+      return renderWithProviders(<App />, world.handlers);
+    }
+
+    it('jumps to the oldest commit with < and the newest with > when none is selected', async () => {
+      const first = renderStepping();
+      const input = await screen.findByPlaceholderText('Commit…');
+      await first.user.click(await screen.findByRole('button', { name: 'Older commit' }));
+      await waitFor(() => expect(input).toHaveValue('2222222 Fix flaky timeout'));
+      first.unmount();
+
+      const second = renderStepping();
+      const input2 = await screen.findByPlaceholderText('Commit…');
+      await second.user.click(await screen.findByRole('button', { name: 'Newer commit' }));
+      await waitFor(() => expect(input2).toHaveValue('1111111 Tidy the build'));
+    });
+
+    it('steps between commits and disables the buttons at the ends', async () => {
+      const { user } = renderStepping();
+      const input = await screen.findByPlaceholderText('Commit…');
+      const olderButton = await screen.findByRole('button', { name: 'Older commit' });
+      const newerButton = await screen.findByRole('button', { name: 'Newer commit' });
+
+      await user.click(olderButton);
+      await waitFor(() => expect(input).toHaveValue('2222222 Fix flaky timeout'));
+      expect(olderButton).toBeDisabled();
+
+      await user.click(newerButton);
+      await waitFor(() => expect(input).toHaveValue('1111111 Tidy the build'));
+      expect(newerButton).toBeDisabled();
+    });
+  });
 });

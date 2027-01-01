@@ -4,7 +4,7 @@ import {
   type GqlError,
   type IssueRef,
   type PrListItem,
-  matchesTarget,
+  isTargeted,
   prHeadLabel,
   AppError,
   ExecError,
@@ -109,10 +109,11 @@ export function parsePrsFilesPageInfo(
 export function filterPrsByPath(
   prs: PrListItem[],
   filesByNumber: Map<number, string[]>,
-  path: string,
+  path: string | readonly string[],
 ): PrListItem[] {
+  const targets = typeof path === 'string' ? [path] : path;
   return prs.filter((pr) =>
-    (filesByNumber.get(pr.number) ?? []).some((f) => matchesTarget(f, path)),
+    (filesByNumber.get(pr.number) ?? []).some((f) => isTargeted(f, targets)),
   );
 }
 

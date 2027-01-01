@@ -8,6 +8,7 @@ import {
   Project,
   PersistedLayout,
   HiddenFilePatterns,
+  ColorModulationRules,
 } from './schemas/project';
 import { CommentsRef, PrRef, ProjectRef } from './schemas/refs';
 import { CommitAnnotation } from './schemas/checks';
@@ -49,7 +50,7 @@ import {
   ExtensionInstallSource,
 } from './schemas/extensions';
 import { GrammarModule } from './schemas/grammar';
-import { SystemPreference, ThemeTemplateData } from './schemas/theme';
+import { AppearanceSettings, SystemPreference, ThemeTemplateData } from './schemas/theme';
 import { LocaleData } from './schemas/locale';
 import {
   ContextMenuLabels,
@@ -70,6 +71,7 @@ const HiddenFilesTarget = z.discriminatedUnion('scope', [
   z.object({ scope: z.literal('global') }),
   ProjectRef.extend({ scope: z.literal('project') }),
 ]);
+const ColorModulationTarget = HiddenFilesTarget;
 
 export const channels = {
   'app.viewer': { input: z.void(), output: Viewer.nullable() },
@@ -107,12 +109,15 @@ export const channels = {
     input: ProjectRef.extend({
       search: z.string().optional(),
       commit: Sha.optional(),
-      path: RepoPath.optional(),
+      path: z.union([RepoPath, z.array(RepoPath)]).optional(),
     }),
     output: z.array(PrListItem),
   },
   'pr.view': { input: PrRef, output: PrSummary },
-  'pr.commits': { input: PrRef.extend({ path: RepoPath.optional() }), output: z.array(Commit) },
+  'pr.commits': {
+    input: PrRef.extend({ path: z.union([RepoPath, z.array(RepoPath)]).optional() }),
+    output: z.array(Commit),
+  },
   'pr.checkout': { input: ProjectRef.extend({ target: TargetRef }), output: CheckoutResult },
   'pr.branches': {
     input: ProjectRef,
@@ -143,7 +148,7 @@ export const channels = {
   'commits.list': {
     input: ProjectRef.extend({
       search: z.string().optional(),
-      path: RepoPath.optional(),
+      path: z.union([RepoPath, z.array(RepoPath)]).optional(),
       limit: z.int().positive().optional(),
     }),
     output: z.array(Commit),
@@ -176,6 +181,10 @@ export const channels = {
   'files.diff': {
     input: ProjectRef.extend({ base: Sha, head: Sha, path: RepoPath }),
     output: FileDiff,
+  },
+  'files.importOnly': {
+    input: ProjectRef.extend({ base: Sha, head: Sha }),
+    output: z.array(RepoPath),
   },
   'files.content': { input: ProjectRef.extend({ sha: Sha, path: RepoPath }), output: FileContent },
   'trees.get': { input: ProjectRef.extend({ sha: Sha }), output: z.array(RepoPath) },
@@ -271,6 +280,8 @@ export const channels = {
     output: z.string().nullable(),
   },
   'themes.list': { input: z.void(), output: z.array(ThemeTemplateData) },
+  'appearance.get': { input: z.void(), output: AppearanceSettings },
+  'appearance.set': { input: AppearanceSettings.partial(), output: AppearanceSettings },
 
   'locale.getLocaleId': { input: z.void(), output: z.string().nullable() },
   'locale.setLocaleId': {
@@ -289,6 +300,11 @@ export const channels = {
   'hiddenFiles.set': {
     input: z.intersection(HiddenFilesTarget, z.object({ patterns: HiddenFilePatterns })),
     output: HiddenFilePatterns,
+  },
+  'colorModulation.get': { input: ColorModulationTarget, output: ColorModulationRules },
+  'colorModulation.set': {
+    input: z.intersection(ColorModulationTarget, z.object({ rules: ColorModulationRules })),
+    output: ColorModulationRules,
   },
 
   'contextMenu.setLabels': { input: ContextMenuLabels, output: z.void() },

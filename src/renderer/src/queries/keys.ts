@@ -15,20 +15,23 @@ export const qk = {
   connectivity: () => [...qk.all, 'connectivity'] as const,
   systemPreference: () => [...qk.all, 'systemPreference'] as const,
   themeTemplate: () => [...qk.all, 'themeTemplate'] as const,
+  appearance: () => [...qk.all, 'appearance'] as const,
   themes: () => [...qk.all, 'themes'] as const,
   locales: () => [...qk.all, 'locales'] as const,
   localeId: () => [...qk.all, 'localeId'] as const,
   keybindingOverrides: () => [...qk.all, 'keybindingOverrides'] as const,
   hiddenFiles: (scope: HiddenFilesScope, projectId: string) =>
     [...qk.all, 'hiddenFiles', scope, projectId] as const,
+  colorModulation: (scope: HiddenFilesScope, projectId: string) =>
+    [...qk.all, 'colorModulation', scope, projectId] as const,
   project: (projectId: string) => [...qk.all, 'project', projectId] as const,
   open: (p: string) => [...qk.project(p), 'open'] as const,
   commitsAll: (p: string) => [...qk.project(p), 'commits'] as const,
-  commits: (p: string, search?: string, path?: string) =>
-    [...qk.commitsAll(p), search, path] as const,
+  commits: (p: string, search?: string, path?: string | string[], limit?: number) =>
+    [...qk.commitsAll(p), search, path, limit] as const,
   commitGraph: (p: string, pr: number | null) => [...qk.project(p), 'commitGraph', pr] as const,
   prsAll: (p: string) => [...qk.project(p), 'prs'] as const,
-  prs: (p: string, search?: string, commit?: string, path?: string) =>
+  prs: (p: string, search?: string, commit?: string, path?: string | string[]) =>
     [...qk.prsAll(p), search, commit, path] as const,
   projectOverview: (p: string) => [...qk.project(p), 'overview'] as const,
   prOverview: (p: string, pr: number) => [...qk.pr(p, pr), 'overview'] as const,
@@ -39,7 +42,8 @@ export const qk = {
   branches: (p: string) => [...qk.project(p), 'branches'] as const,
   pr: (p: string, pr: number) => [...qk.project(p), 'pr', pr] as const,
   prSummary: (p: string, pr: number) => [...qk.pr(p, pr), 'summary'] as const,
-  prCommits: (p: string, pr: number, path?: string) => [...qk.pr(p, pr), 'commits', path] as const,
+  prCommits: (p: string, pr: number, path?: string | string[]) =>
+    [...qk.pr(p, pr), 'commits', path] as const,
   comments: (p: string, pr: number) => [...qk.pr(p, pr), 'comments'] as const,
   unassignedComments: (p: string) => [...qk.project(p), 'unassignedComments'] as const,
   viewed: (p: string, pr: number) => [...qk.pr(p, pr), 'viewed'] as const,
@@ -49,6 +53,8 @@ export const qk = {
   file: (p: string, sha: string, path: string) => [...qk.commit(p, sha), 'file', path] as const,
   changedFiles: (p: string, base: string, head: string) =>
     [...qk.project(p), 'diff', base, head, 'files'] as const,
+  importOnlyFiles: (p: string, base: string, head: string) =>
+    [...qk.project(p), 'diff', base, head, 'importOnly'] as const,
   fileDiff: (p: string, base: string, head: string, path: string) =>
     [...qk.project(p), 'diff', base, head, 'file', path] as const,
   commitAnnotations: (p: string, sha: string) => [...qk.commit(p, sha), 'annotations'] as const,

@@ -7,10 +7,14 @@ import { useChangedFiles, useFileDiff } from '../../../../queries/files';
 import {
   changeLines,
   changeSignature,
+  changeSignatureForRows,
   changedRows,
+  isReplacement,
   matchesSimilar,
   similarMatcher,
 } from '../../../../helpers/diff';
+import { groupChangedFiles, groupWith } from '../../../../helpers/massGroups';
+import { useImportOnlyFiles } from './useImportOnlyFiles';
 import type { LineSymbol } from '@gepard/common';
 
 const MAX_SYMBOL_LINES = 60;
@@ -21,6 +25,8 @@ export interface MassActions {
   deletedSet?: string[];
   removedSet?: string[];
   movedSet?: string[];
+  importOnlySet?: string[];
+  replacementSet?: string[];
 }
 
 export function useMassActions(path: string | null): MassActions {
@@ -30,6 +36,8 @@ export function useMassActions(path: string | null): MassActions {
   const head = checkoutHead?.head ?? '';
   const diff = useFileDiff(path ?? '');
   const changed = useChangedFiles();
+  const importOnly = useImportOnlyFiles();
+  const groups = useMemo(() => groupChangedFiles(changed.data ?? []), [changed.data]);
 
   const rows = useMemo(
     () => (diff.data?.kind === 'text' ? changedRows(diff.data.rows) : []),
@@ -54,7 +62,14 @@ export function useMassActions(path: string | null): MassActions {
       staleTime: Infinity,
     })),
     combine: (results) =>
-      results.map((r) => (r.data?.kind === 'text' ? changeLines(r.data.rows) : null)),
+      results.map((r) => {
+        if (r.data?.kind !== 'text') return null;
+        return {
+          lines: changeLines(r.data.rows),
+          signature: changeSignatureForRows(r.data.rows),
+          replacement: isReplacement(r.data.rows),
+        };
+      }),
   });
 
   const symbolLines = lines.length <= MAX_SYMBOL_LINES ? rows : [];
@@ -80,15 +95,20 @@ export function useMassActions(path: string | null): MassActions {
         deletedSet: undefined,
         removedSet: undefined,
         movedSet: undefined,
+        importOnlySet: undefined,
+        replacementSet: undefined,
       };
-    const signature = changeSignature(lines);
+    const signature =
+      diff.data?.kind === 'text' ? changeSignatureForRows(diff.data.rows) : changeSignature(lines);
     const same: string[] = [];
     const rest: { path: string; lines: string[] }[] = [];
+    const replacements: string[] = [];
     candidatePaths.forEach((p, i) => {
       const other = candidateLines[i];
       if (!other) return;
-      if (changeSignature(other) === signature) same.push(p);
-      else rest.push({ path: p, lines: other });
+      if (other.signature === signature) same.push(p);
+      else rest.push({ path: p, lines: other.lines });
+      if (other.replacement) replacements.push(p);
     });
     const matcher =
       symbolsPerLine.ready && symbolLines.length === lines.length
@@ -97,36 +117,29 @@ export function useMassActions(path: string | null): MassActions {
     const similar = matcher
       ? rest.filter((c) => matchesSimilar(matcher, c.lines)).map((c) => c.path)
       : [];
-    const files = changed.data ?? [];
-    const isDeleted = files.some((f) => f.path === path && f.changeType === 'DELETED');
-    const otherDeleted = isDeleted
-      ? files.filter((f) => f.path !== path && f.changeType === 'DELETED').map((f) => f.path)
-      : [];
-    const isRemoval = (f: { additions: number; deletions: number }): boolean =>
-      f.additions === 0 && f.deletions > 0;
-    const selfFile = files.find((f) => f.path === path);
-    const otherRemoved =
-      selfFile && isRemoval(selfFile)
-        ? files.filter((f) => f.path !== path && isRemoval(f)).map((f) => f.path)
-        : [];
-    const otherMoved =
-      selfFile?.changeType === 'RENAMED'
-        ? files.filter((f) => f.path !== path && f.changeType === 'RENAMED').map((f) => f.path)
-        : [];
+    const replacementSet =
+      (diff.data?.kind === 'text' ? isReplacement(diff.data.rows) : false) &&
+      replacements.length > 0
+        ? [path, ...replacements]
+        : undefined;
     return {
-      movedSet: otherMoved.length > 0 ? [path, ...otherMoved] : undefined,
-      removedSet: otherRemoved.length > 0 ? [path, ...otherRemoved] : undefined,
-      deletedSet: otherDeleted.length > 0 ? [path, ...otherDeleted] : undefined,
+      importOnlySet: groupWith(importOnly, path),
+      movedSet: groupWith(groups.moved, path),
+      removedSet: groupWith(groups.removed, path),
+      deletedSet: groupWith(groups.deleted, path),
       sameSet: same.length > 0 ? [path, ...same] : undefined,
       similarSet: similar.length > 0 ? [path, ...similar] : undefined,
+      replacementSet,
     };
   }, [
     path,
-    changed.data,
+    diff.data,
+    groups,
     lines,
     candidatePaths,
     candidateLines,
     symbolsPerLine,
     symbolLines.length,
+    importOnly,
   ]);
 }

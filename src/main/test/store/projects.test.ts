@@ -61,7 +61,7 @@ describe('store/projects', () => {
   describe('per-project persisted state', () => {
     it('round-trips targeting and layout sequentially', async () => {
       const p = await projects.addProject('https://github.com/o/r');
-      const targeting = { pr: 3, commit: null, path: null };
+      const targeting = { pr: 3, commit: null, path: ['src/*.ts', 'docs/**'] };
       const layout = { ...(await projects.getLayout(p.id)), wrapLongLines: true };
       await projects.setLastTargeting(p.id, targeting);
       await projects.setLayout(p.id, layout);
@@ -69,9 +69,31 @@ describe('store/projects', () => {
       expect(await projects.getLayout(p.id)).toEqual(layout);
     });
 
+    it('loads older saved targets with a single path or no path', async () => {
+      const p = await projects.addProject('https://github.com/o/r');
+      const projectFile = userData.paths.projectJsonPath(p.id);
+      const base = { id: p.id, url: p.url, owner: p.owner, repo: p.repo, addedAt: p.addedAt };
+      await writeFile(
+        projectFile,
+        JSON.stringify({
+          ...base,
+          lastTargeting: { pr: 3, commit: null, path: 'src/*.ts' },
+        }),
+      );
+      expect((await projects.getLastTargeting(p.id)).path).toEqual(['src/*.ts']);
+      await writeFile(
+        projectFile,
+        JSON.stringify({
+          ...base,
+          lastTargeting: { pr: 3, commit: null, path: null },
+        }),
+      );
+      expect((await projects.getLastTargeting(p.id)).path).toEqual([]);
+    });
+
     it('keeps both updates when targeting and layout are written concurrently', async () => {
       const p = await projects.addProject('https://github.com/o/r');
-      const targeting = { pr: 3, commit: null, path: null };
+      const targeting = { pr: 3, commit: null, path: [] };
       const layout = { ...(await projects.getLayout(p.id)), wrapLongLines: true };
       await Promise.all([
         projects.setLastTargeting(p.id, targeting),
@@ -85,8 +107,8 @@ describe('store/projects', () => {
       const a = await projects.addProject('https://github.com/o/a');
       const b = await projects.addProject('https://github.com/o/b');
       await Promise.all([
-        projects.setLastTargeting(a.id, { pr: 1, commit: null, path: null }),
-        projects.setLastTargeting(b.id, { pr: 2, commit: null, path: null }),
+        projects.setLastTargeting(a.id, { pr: 1, commit: null, path: [] }),
+        projects.setLastTargeting(b.id, { pr: 2, commit: null, path: [] }),
       ]);
       expect((await projects.getLastTargeting(a.id)).pr).toBe(1);
       expect((await projects.getLastTargeting(b.id)).pr).toBe(2);
@@ -101,9 +123,19 @@ describe('store/projects', () => {
       expect(await projects.getHiddenFiles(b.id)).toEqual([]);
     });
 
+    it('round-trips color modulation rules per project', async () => {
+      const a = await projects.addProject('https://github.com/o/a');
+      const b = await projects.addProject('https://github.com/o/b');
+      const rules = ['src/*.ts rgba(0, 0, 255, 0.2)'];
+      expect(await projects.getColorModulation(a.id)).toEqual([]);
+      await projects.setColorModulation(a.id, rules);
+      expect(await projects.getColorModulation(a.id)).toEqual(rules);
+      expect(await projects.getColorModulation(b.id)).toEqual([]);
+    });
+
     it('rejects writes to an unknown project', async () => {
       await expect(
-        projects.setLastTargeting('o__nope', { pr: 1, commit: null, path: null }),
+        projects.setLastTargeting('o__nope', { pr: 1, commit: null, path: [] }),
       ).rejects.toMatchObject({ code: 'PROJECT_NOT_FOUND' });
     });
   });

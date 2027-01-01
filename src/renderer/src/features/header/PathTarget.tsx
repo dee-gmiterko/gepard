@@ -17,7 +17,7 @@ const messages = defineMessages({
 });
 
 interface PathTargetInputProps {
-  committed: string | null;
+  committed: string[];
   folders: string[];
   isFetching: boolean;
   placeholder: string;
@@ -31,11 +31,11 @@ function PathTargetInput({
   placeholder,
   onCommit,
 }: PathTargetInputProps): React.JSX.Element {
-  const [text, setText] = useState(committed ?? '');
-  const lastOwnCommitRef = useRef(committed ?? '');
+  const [text, setText] = useState(committed.join(', '));
+  const lastOwnCommitRef = useRef(committed.join(', '));
 
   useEffect(() => {
-    const normalized = committed ?? '';
+    const normalized = committed.join(', ');
     if (normalized === lastOwnCommitRef.current) return;
     lastOwnCommitRef.current = normalized;
     setText(normalized);
@@ -48,14 +48,19 @@ function PathTargetInput({
 
   const debouncedText = useDebouncedValue(text, 50);
   useEffect(() => {
-    const trimmed = debouncedText.trim();
-    if (trimmed === lastOwnCommitRef.current) return;
-    lastOwnCommitRef.current = trimmed;
+    const normalized = debouncedText
+      .split(',')
+      .map((path) => path.trim())
+      .filter(Boolean)
+      .join(', ');
+    if (normalized === lastOwnCommitRef.current) return;
+    lastOwnCommitRef.current = normalized;
     onCommitRef.current(debouncedText);
   }, [debouncedText]);
 
   function handleSelect(folder: string | null): void {
-    const next = folder ?? '';
+    const prefix = text.includes(',') ? `${text.slice(0, text.lastIndexOf(',') + 1)} ` : '';
+    const next = folder === null ? '' : `${prefix}${folder}`;
     setText(next);
     lastOwnCommitRef.current = next.trim();
     onCommit(next);
@@ -70,7 +75,7 @@ function PathTargetInput({
       loading={isFetching}
       placeholder={placeholder}
       onSelect={handleSelect}
-      freeText={{ text, onTextChange: setText }}
+      freeText={{ text, onTextChange: setText, searchText: text.split(',').at(-1)?.trim() }}
     />
   );
 }
@@ -84,9 +89,12 @@ export function PathTarget(): React.JSX.Element {
   const folders = useMemo(() => foldersOf(tree.data ?? []), [tree.data]);
 
   function commit(raw: string): void {
-    const path = raw.trim() || null;
-    if (path !== null && !isValidRepoPath(path)) return;
-    setPath(path);
+    const paths = raw
+      .split(',')
+      .map((path) => path.trim())
+      .filter(Boolean);
+    if (!paths.every(isValidRepoPath)) return;
+    setPath(paths);
   }
 
   return (

@@ -102,7 +102,7 @@ export function useTargetCommit(): string | null {
   return useUiSelector((s) => s.targeting.commit);
 }
 
-export function useTargetPath(): string | null {
+export function useTargetPath(): string[] {
   return useUiSelector((s) => s.targeting.path);
 }
 

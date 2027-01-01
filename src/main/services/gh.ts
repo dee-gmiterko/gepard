@@ -201,7 +201,7 @@ const PrFilesPageResponse = z.object({
 export interface PrListFilter {
   search?: string;
   commit?: string;
-  path?: string;
+  path?: string | string[];
 }
 
 // `gh auth status --json` always exits 0 and reports failure as a `state`
@@ -897,7 +897,7 @@ export class GhService {
     } else {
       candidates = await this.listPrs(owner, repo, filter.search);
     }
-    if (filter.path && candidates.length > 0) {
+    if (filter.path && filter.path.length > 0 && candidates.length > 0) {
       const filesByNumber = await this.fetchPrsFiles(
         owner,
         repo,

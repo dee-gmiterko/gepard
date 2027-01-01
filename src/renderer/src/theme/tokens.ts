@@ -2,6 +2,7 @@ import type { ThemeTemplateData } from '@gepard/common';
 
 export interface Theme {
   mode: ThemeTemplateData['mode'];
+  uiScale: number;
   font: {
     ui: string;
     mono: string;
@@ -34,10 +35,19 @@ const space: Theme['space'] = {
 const radius: Theme['radius'] = { sm: '3px', md: '6px' };
 const z: Theme['z'] = { floating: 20, popover: 30 };
 
-export function buildTheme(template: ThemeTemplateData): Theme {
+export function buildTheme(template: ThemeTemplateData, fontSize = 1, uiScale = 1): Theme {
   return {
     mode: template.mode,
-    font,
+    uiScale,
+    font: {
+      ...font,
+      size: {
+        xs: `${11 * fontSize}px`,
+        sm: `${12 * fontSize}px`,
+        md: `${13 * fontSize}px`,
+        lg: `${15 * fontSize}px`,
+      },
+    },
     space,
     radius,
     z,

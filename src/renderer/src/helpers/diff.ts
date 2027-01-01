@@ -88,14 +88,132 @@ export function changeLines(rows: readonly ChangeRow[]): string[] {
   return changedRows(rows).map((r) => `${r.kind === 'add' ? '+' : '-'}${r.text.trim()}`);
 }
 
+export function isReplacement(rows: readonly ChangeRow[]): boolean {
+  let additions = 0;
+  let deletions = 0;
+  let hunkAdditions = 0;
+  let hunkDeletions = 0;
+  let hunks = 0;
+  let sawChange = false;
+
+  for (const row of rows) {
+    if (row.kind === 'hunk') {
+      if (sawChange) {
+        if (hunkAdditions !== hunkDeletions) return false;
+        hunks++;
+      }
+      hunkAdditions = 0;
+      hunkDeletions = 0;
+      sawChange = false;
+    } else if (row.kind === 'add') {
+      additions++;
+      hunkAdditions++;
+      sawChange = true;
+    } else if (row.kind === 'delete') {
+      deletions++;
+      hunkDeletions++;
+      sawChange = true;
+    }
+  }
+  if (sawChange) {
+    if (hunkAdditions !== hunkDeletions) return false;
+    hunks++;
+  }
+  return hunks > 0 && additions > 0 && additions === deletions;
+}
+
+interface ChangedLine {
+  kind: '-' | '+';
+  text: string;
+  sourceIndex: number;
+}
+
+function normalizedChangeLines(lines: readonly string[]): ChangedLine[] {
+  const out: ChangedLine[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const kind = lines[i]?.[0];
+    if (kind !== '+' && kind !== '-') {
+      i++;
+      continue;
+    }
+    const block: { line: string; sourceIndex: number }[] = [];
+    while (i < lines.length && (lines[i][0] === '+' || lines[i][0] === '-')) {
+      block.push({ line: lines[i], sourceIndex: i });
+      i++;
+    }
+    const removed = block.filter(({ line }) => line[0] === '-').map(({ line }) => line.slice(1));
+    const added = block.filter(({ line }) => line[0] === '+').map(({ line }) => line.slice(1));
+    const pairs = Math.max(removed.length, added.length);
+    const changed = Array.from({ length: pairs }, (_, pair) => {
+      const oldText = removed[pair];
+      const newText = added[pair];
+      if (oldText === undefined || newText === undefined) return { oldText, newText };
+      let prefix = 0;
+      while (
+        prefix < oldText.length &&
+        prefix < newText.length &&
+        oldText[prefix] === newText[prefix]
+      )
+        prefix++;
+      let suffix = 0;
+      while (
+        suffix < oldText.length - prefix &&
+        suffix < newText.length - prefix &&
+        oldText[oldText.length - 1 - suffix] === newText[newText.length - 1 - suffix]
+      )
+        suffix++;
+      return {
+        oldText: suffix === 0 ? oldText.slice(prefix) : oldText.slice(prefix, -suffix),
+        newText: suffix === 0 ? newText.slice(prefix) : newText.slice(prefix, -suffix),
+      };
+    });
+    let removedIndex = 0;
+    let addedIndex = 0;
+    for (const { line, sourceIndex } of block) {
+      if (line[0] === '-') {
+        const text = changed[removedIndex]?.oldText;
+        removedIndex++;
+        if (text) out.push({ kind: '-', text, sourceIndex });
+      } else {
+        const text = changed[addedIndex]?.newText;
+        addedIndex++;
+        if (text) out.push({ kind: '+', text, sourceIndex });
+      }
+    }
+  }
+  return out;
+}
+
 export function changeSignature(lines: readonly string[]): string {
-  return lines.join('\n');
+  return normalizedChangeLines(lines)
+    .map(({ kind, text }) => `${kind}${text}`)
+    .join('\n');
+}
+
+export function changeSignatureForRows(rows: readonly ChangeRow[]): string {
+  const hunks: string[][] = [];
+  let current: string[] = [];
+  let sawHunk = false;
+  for (const row of rows) {
+    if (row.kind === 'hunk') {
+      sawHunk = true;
+      if (current.length > 0) hunks.push(current);
+      current = [];
+    } else if (row.kind === 'add' || row.kind === 'delete') {
+      current.push(`${row.kind === 'add' ? '+' : '-'}${row.text.trim()}`);
+    }
+  }
+  if (current.length > 0) hunks.push(current);
+  if (!sawHunk) return changeSignature(changeLines(rows));
+  return hunks.map(changeSignature).filter(Boolean).join('\n');
 }
 
 export function similarMatcher(
   lines: readonly string[],
   symbolsPerLine: readonly (readonly NamedSymbol[])[],
 ): RegExp | null {
+  const normalizedLines = normalizedChangeLines(lines);
   const names = new Set<string>();
   for (const symbols of symbolsPerLine) {
     for (const s of symbols) {
@@ -109,22 +227,22 @@ export function similarMatcher(
     .join('|');
   const token = new RegExp(`(?<!\\w)(?:${alternation})(?!\\w)`, 'g');
   const groups = new Map<string, number>();
-  const parts = lines.map((line, i) => {
+  const parts = normalizedLines.map(({ kind, text, sourceIndex }) => {
     const present = new Set(
-      symbolsPerLine[i]?.filter((s) => !KEPT_KINDS.has(s.kind)).map((s) => s.name),
+      symbolsPerLine[sourceIndex]?.filter((s) => !KEPT_KINDS.has(s.kind)).map((s) => s.name),
     );
     let out = '';
     let last = 0;
-    for (const m of line.matchAll(token)) {
+    for (const m of text.matchAll(token)) {
       if (!present.has(m[0])) continue;
       const group = groups.get(m[0]);
       if (group === undefined) groups.set(m[0], groups.size + 1);
       out +=
-        escapeRegExp(line.slice(last, m.index)) +
+        escapeRegExp(text.slice(last, m.index)) +
         (group === undefined ? '(\\w+)' : `(?:\\${group})`);
       last = m.index + m[0].length;
     }
-    return out + escapeRegExp(line.slice(last));
+    return `${escapeRegExp(kind)}${out}${escapeRegExp(text.slice(last))}`;
   });
   return groups.size === 0 ? null : new RegExp(`^${parts.join('\n')}$`);
 }

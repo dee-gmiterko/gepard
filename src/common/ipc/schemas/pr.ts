@@ -133,7 +133,10 @@ export type TargetRef = z.infer<typeof TargetRef>;
 export const PersistedTargeting = z.object({
   pr: z.int().positive().nullable(),
   commit: Sha.nullable(),
-  path: RepoPath.nullable(),
+  path: z.preprocess(
+    (value) => (value === null ? [] : typeof value === 'string' ? [value] : value),
+    z.array(RepoPath),
+  ),
 });
 export type PersistedTargeting = z.infer<typeof PersistedTargeting>;
 

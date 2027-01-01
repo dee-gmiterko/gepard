@@ -17,10 +17,11 @@ const ProjectFile = Project.omit({ cloned: true }).extend({
   lastTargeting: PersistedTargeting.optional(),
   layout: PersistedLayout.optional(),
   hiddenFiles: z.array(z.string()).optional(),
+  colorModulation: z.array(z.string()).optional(),
 });
 type ProjectFile = z.infer<typeof ProjectFile>;
 
-const NO_TARGETING: PersistedTargeting = { pr: null, commit: null, path: null };
+const NO_TARGETING: PersistedTargeting = { pr: null, commit: null, path: [] };
 const DEFAULT_LAYOUT: PersistedLayout = PersistedLayout.parse({});
 
 function toProject(file: ProjectFile, cloned: boolean): Project {
@@ -114,6 +115,16 @@ export class ProjectStore {
   async setHiddenFiles(id: string, hiddenFiles: string[]): Promise<string[]> {
     await this.updateProjectFile(id, (file) => ({ ...file, hiddenFiles }));
     return hiddenFiles;
+  }
+
+  async getColorModulation(id: string): Promise<string[]> {
+    const file = await this.readProjectFile(id);
+    return file?.colorModulation ?? [];
+  }
+
+  async setColorModulation(id: string, rules: string[]): Promise<string[]> {
+    await this.updateProjectFile(id, (file) => ({ ...file, colorModulation: rules }));
+    return rules;
   }
 
   async addProject(url: string): Promise<Project> {

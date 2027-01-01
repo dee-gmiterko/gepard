@@ -51,7 +51,7 @@ export class PrsHandlers {
       'pr.commits': async ({ projectId, pr, path }) => {
         const { owner, repo } = await this.gh.repoRefFor(projectId);
         const commits = await this.gh.viewPrCommits(owner, repo, pr);
-        if (!path) return commits;
+        if (!path || path.length === 0) return commits;
         const oids = commits.map((c) => c.oid);
         await this.git.ensurePrCommitsFetched(projectId, pr, oids);
         const touching = await this.git.commitsTouchingPath(projectId, oids, path);

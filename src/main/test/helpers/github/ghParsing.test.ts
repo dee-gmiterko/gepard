@@ -184,6 +184,18 @@ describe('filterPrsByPath', () => {
     ]);
     expect(filterPrsByPath(prs, filesByNumber, 'internal/*.go').map((p) => p.number)).toEqual([1]);
   });
+
+  it('matches any of multiple path patterns', () => {
+    const prs = [pr(1), pr(2), pr(3)];
+    const filesByNumber = new Map<number, string[]>([
+      [1, ['internal/flags.go']],
+      [2, ['docs/readme.md']],
+      [3, ['other/readme.md']],
+    ]);
+    expect(
+      filterPrsByPath(prs, filesByNumber, ['internal/*.go', 'docs/**']).map((p) => p.number),
+    ).toEqual([1, 2]);
+  });
 });
 
 describe('matchesPrSearch', () => {

@@ -7,6 +7,7 @@ import { FileControls } from './fileDetail/FileControls';
 import { FileDetailPanel } from './fileDetail/FileDetailPanel';
 import { CommentsTab } from './comments/CommentsTab';
 import { OverviewTab } from './overview/OverviewTab';
+import { ColorModulationOverlay } from './viewers/ColorModulationOverlay';
 
 const Main = styled.main`
   position: relative;
@@ -32,6 +33,12 @@ const ViewerArea = styled.div`
   overflow: hidden;
 `;
 
+const ViewerContent = styled.div`
+  position: relative;
+  height: 100%;
+  min-height: 0;
+`;
+
 export function Content(): React.JSX.Element {
   const activeFile = useActiveFile();
   const layout = useLayout();
@@ -52,7 +59,10 @@ export function Content(): React.JSX.Element {
         <FilesRow>
           <ViewerArea>
             {activeFile ? (
-              <FileViewer key={activeFile} path={activeFile} />
+              <ViewerContent>
+                <FileViewer key={activeFile} path={activeFile} />
+                <ColorModulationOverlay path={activeFile} />
+              </ViewerContent>
             ) : (
               <MissingViewer path={null} />
             )}

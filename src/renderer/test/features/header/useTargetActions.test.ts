@@ -23,18 +23,18 @@ function startFrom(targeting: UiState['targeting']): {
 }
 
 describe('target actions persist what the reducer applies', () => {
-  const full = { pr: 7, commit: 'c'.repeat(40), path: 'src/a.ts' };
+  const full = { pr: 7, commit: 'c'.repeat(40), path: ['src/a.ts'] };
 
   it('selecting a different PR clears the commit in state and in persistence', async () => {
     const { actions, persisted, current } = startFrom(full);
     actions.setPr(8);
     await flush();
-    expect(current().targeting).toEqual({ pr: 8, commit: null, path: 'src/a.ts' });
+    expect(current().targeting).toEqual({ pr: 8, commit: null, path: ['src/a.ts'] });
     expect(persisted().at(-1)).toEqual(current().targeting);
   });
 
   it('selecting a commit persists it next to the PR and path', async () => {
-    const { actions, persisted, current } = startFrom({ pr: 7, commit: null, path: 'src/a.ts' });
+    const { actions, persisted, current } = startFrom({ pr: 7, commit: null, path: ['src/a.ts'] });
     actions.setCommit('d'.repeat(40));
     await flush();
     expect(current().targeting.commit).toBe('d'.repeat(40));
@@ -43,7 +43,7 @@ describe('target actions persist what the reducer applies', () => {
 
   it('selecting a path persists it next to the PR and commit', async () => {
     const { actions, persisted, current } = startFrom(full);
-    actions.setPath('src/b.ts');
+    actions.setPath(['src/b.ts']);
     await flush();
     expect(persisted().at(-1)).toEqual(current().targeting);
   });
